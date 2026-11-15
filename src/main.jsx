@@ -8,6 +8,21 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import App from './App';
 import './index.css';
 
+// Automatically recover from stale chunk hashes after a new deployment
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    const retryKey = 'vite_preload_retry';
+    const lastRetry = sessionStorage.getItem(retryKey);
+    const now = Date.now();
+    // Allow at most 1 auto-reload every 15 seconds to prevent loops
+    if (!lastRetry || now - parseInt(lastRetry, 10) > 15000) {
+      sessionStorage.setItem(retryKey, now.toString());
+      window.location.reload();
+    }
+  });
+}
+
 /**
  * App entry point.
  * - HelmetProvider manages per-route SEO head tags

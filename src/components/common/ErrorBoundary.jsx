@@ -26,14 +26,20 @@ class ErrorBoundary extends React.Component {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
 
     // Auto-recover from stale dynamic chunk hash failures after a new deployment
+    const msg = error?.message || '';
     const isChunkLoadFailed =
-      error?.message?.includes('Failed to fetch dynamically imported module') ||
-      error?.message?.includes('Loading chunk') ||
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('error loading dynamically imported module') ||
+      msg.includes('Expected a JavaScript module script') ||
+      msg.includes('Loading chunk') ||
+      msg.includes('Loading CSS chunk') ||
+      msg.includes('dynamically imported module') ||
       error?.name === 'ChunkLoadError';
 
-    const hasReloadedForChunk = sessionStorage.getItem('chunk_reload_attempted');
-    if (isChunkLoadFailed && !hasReloadedForChunk) {
-      sessionStorage.setItem('chunk_reload_attempted', 'true');
+    const lastAttempt = sessionStorage.getItem('chunk_reload_attempted');
+    const now = Date.now();
+    if (isChunkLoadFailed && (!lastAttempt || now - parseInt(lastAttempt, 10) > 20000)) {
+      sessionStorage.setItem('chunk_reload_attempted', now.toString());
       clearSiteCacheAndReload();
     }
   }

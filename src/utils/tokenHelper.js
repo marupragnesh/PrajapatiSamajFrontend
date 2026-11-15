@@ -66,7 +66,14 @@ export const getUser = () => {
   const token = getToken(); // ensures expired token check clears user as well
   if (!token) return null;
   const raw = localStorage.getItem(USER_KEY);
-  return raw ? JSON.parse(raw) : null;
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    logger.warn('Failed to parse user info from localStorage — resetting user session', err);
+    clearAuth();
+    return null;
+  }
 };
 
 /** Remove user info from localStorage */
