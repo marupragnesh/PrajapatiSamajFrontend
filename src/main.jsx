@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import App from './App';
 import './index.css';
@@ -34,21 +36,25 @@ if (typeof window !== 'undefined') {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
-      <ErrorBoundary>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-            {/* Global toast container — positioned top-right */}
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                duration: 3000,
-                style: { fontSize: '14px' },
-              }}
-            />
-          </AuthProvider>
-        </BrowserRouter>
-      </ErrorBoundary>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ErrorBoundary>
+            <BrowserRouter>
+              <AuthProvider>
+                <App />
+                {/* Global toast container — positioned top-right */}
+                <Toaster
+                  position="top-right"
+                  toastOptions={{
+                    duration: 3000,
+                    style: { fontSize: '14px' },
+                  }}
+                />
+              </AuthProvider>
+            </BrowserRouter>
+          </ErrorBoundary>
+        </LanguageProvider>
+      </ThemeProvider>
     </HelmetProvider>
   </StrictMode>
 );

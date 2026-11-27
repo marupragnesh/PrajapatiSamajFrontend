@@ -23,6 +23,7 @@ import { discoverProfiles, searchProfiles } from '../api/discoverApi';
 import { getPaymentStatus } from '../api/paymentApi';
 import { getTodayRegistrationsCount } from '../api/profileApi';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -50,6 +51,7 @@ const DEFAULT_FILTERS = {
 
 const DiscoverPage = () => {
   const navigate = useNavigate();
+  const { g } = useLanguage();
 
   // ── Browse & Filter state ──
   const [profiles, setProfiles]       = useState([]);
@@ -333,17 +335,17 @@ const DiscoverPage = () => {
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 mb-6">
           <div ref={searchContainerRef} className="relative flex-1 min-w-[220px]">
             <div className="relative">
-              <span className="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none">
-                <Search className="w-4 h-4 text-gray-400" />
+              <span className="absolute inset-y-0 left-3 flex items-center text-ink-muted pointer-events-none">
+                <Search className="w-4 h-4 text-accent" />
               </span>
               <input
                 type="text"
                 value={keyword}
                 onChange={handleSearchChange}
-                placeholder="Search profiles by name, surname, username or ID..."
+                placeholder={g.discover.searchPlaceholder}
                 className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-border
-                           bg-white dark:bg-card-dark text-gray-900 dark:text-gray-100
-                           text-sm placeholder-gray-400 focus:outline-none focus:ring-2
+                           bg-card text-ink
+                           text-sm placeholder-ink-muted/70 focus:outline-none focus:ring-2
                            focus:ring-primary focus:border-transparent transition shadow-sm"
               />
               {searching && (
@@ -426,11 +428,11 @@ const DiscoverPage = () => {
                        flex items-center gap-2 cursor-pointer shadow-sm shrink-0 ${
                          activeFilterCount > 0
                            ? 'bg-primary text-white border-primary'
-                           : 'bg-white dark:bg-card-dark text-gray-700 dark:text-gray-200 border-border hover:border-primary'
+                           : 'bg-card text-ink border-border hover:border-primary hover:bg-surface'
                        }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Filters</span>
+            <span>{g.discover.filterBtn}</span>
             {activeFilterCount > 0 && (
               <span className="w-5 h-5 rounded-full bg-white text-primary text-[11px] font-bold flex items-center justify-center">
                 {activeFilterCount}
@@ -529,12 +531,12 @@ const DiscoverPage = () => {
 
             {/* Free User 10-Profile Limit Upgrade Banner */}
             {isFreeTier && profiles.length >= 10 && (
-              <div className="mt-8 p-6 bg-gradient-to-r from-primary/10 via-amber-500/10 to-primary/10 border border-primary/30 rounded-3xl text-center space-y-3 max-w-2xl mx-auto shadow-md">
+              <div className="mt-8 p-6 bg-gradient-to-r from-primary/10 via-surface to-accent/10 border border-primary/30 rounded-3xl text-center space-y-3 max-w-2xl mx-auto shadow-md">
                 <div className="text-3xl">🔒</div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  Showing Top 10 Profiles (Free Plan)
+                <h3 className="text-lg font-bold text-ink">
+                  {g.discover.upgradeBannerTitle}
                 </h3>
-                <p className="text-xs md:text-sm text-gray-600 dark:text-gray-300">
+                <p className="text-xs md:text-sm text-ink-muted">
                   Upgrade to Level 1, 2, or 3 to unlock unlimited profile browsing, higher visibility, and direct contact details!
                 </p>
                 <div className="pt-1">
@@ -542,7 +544,7 @@ const DiscoverPage = () => {
                     onClick={() => navigate('/payment')}
                     className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-light text-white font-bold text-xs transition shadow cursor-pointer"
                   >
-                    💎 Upgrade to Unlock All Profiles
+                    💎 {g.discover.upgradeBannerBtn}
                   </button>
                 </div>
               </div>
@@ -562,7 +564,7 @@ const DiscoverPage = () => {
                     <span className="inline-block h-4 w-4 animate-spin rounded-full
                                      border-2 border-white border-t-transparent" />
                   )}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? g.discover.loading : g.discover.loadMore}
                 </button>
               </div>
             )}

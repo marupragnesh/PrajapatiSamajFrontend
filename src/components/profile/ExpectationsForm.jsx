@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Spinner from '../common/Spinner';
 import { translations } from '../../utils/translations';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * Reusable form for adding/editing partner expectations.
@@ -15,12 +16,11 @@ const ExpectationsForm = ({
   serverError,
   submitLabel = 'Save Expectations',
 }) => {
-  const [lang, setLang] = useState(() => localStorage.getItem('prajapati_lang_pref') || 'gu');
-  const t = translations[lang] || translations.gu;
+  const { lang, setLang } = useLanguage();
+  const t = translations[lang] || translations.en;
 
   const toggleLanguage = (selectedLang) => {
     setLang(selectedLang);
-    localStorage.setItem('prajapati_lang_pref', selectedLang);
   };
 
   const hasExistingData = Boolean(

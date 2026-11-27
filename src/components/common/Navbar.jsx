@@ -14,33 +14,27 @@ import {
   LogIn
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import { useLanguage } from '../../context/LanguageContext';
 import { getMyProfile } from '../../api/profileApi';
 import { resolveImageUrl } from '../../utils/imageHelper';
 import LogoIcon from './LogoIcon';
+import ThemeToggle from './ThemeToggle';
+import LanguageToggle from './LanguageToggle';
 import logger from '../../utils/logger';
 
 /**
  * Navbar — sticky top bar and mobile bottom navigation tab bar.
- * Unified with consistent Lucide line icons across desktop and mobile.
+ * Includes global LanguageToggle (EN/ગુજ), ThemeToggle (Nude/Dark), and theme-aware icons.
  */
 const Navbar = () => {
   const { isLoggedIn, logout } = useAuth();
-  const navigate   = useNavigate();
+  const { g } = useLanguage();
+  const navigate = useNavigate();
 
   const [primaryPhotoUrl, setPrimaryPhotoUrl] = useState(null);
   const [showExclamation, setShowExclamation] = useState(false);
 
-  // Enforce permanent Dark Mode across entire platform
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
-    localStorage.setItem('theme', 'dark');
-  }, []);
-
-  /**
-   * Load profile once on mount if logged in to get:
-   *   - primaryPhotoUrl -> display as avatar
-   *   - expectations    -> decide whether to show exclamation badge
-   */
+  /** Load profile once on mount if logged in for avatar & expectation reminder badge */
   useEffect(() => {
     if (!isLoggedIn) return;
 
@@ -65,7 +59,6 @@ const Navbar = () => {
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
 
-  // Close dropdown menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -86,89 +79,76 @@ const Navbar = () => {
     `flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl transition ${
       isActive
         ? 'bg-primary text-white shadow-sm'
-        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+        : 'text-ink-muted hover:text-ink hover:bg-surface'
     }`;
 
   const mobileTabClass = ({ isActive }) =>
     `flex flex-col items-center justify-center py-1 px-2 rounded-xl transition text-[10px] font-semibold ${
       isActive
-        ? 'text-primary bg-primary/10 dark:bg-primary/20'
-        : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+        ? 'text-primary bg-primary/10'
+        : 'text-ink-muted hover:text-ink'
     }`;
 
   return (
     <>
       {/* Top Navbar */}
-      <nav className="sticky top-0 z-40 bg-white/95 dark:bg-card-dark/95 backdrop-blur border-b border-border shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 sm:py-3 flex items-center justify-between">
+      <nav className="sticky top-0 z-40 bg-card/90 backdrop-blur-md border-b border-border shadow-sm transition-colors duration-200">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
 
-          {/* Brand Link — Matrimonial Union Mark */}
+          {/* Brand Link — Theme-Aware Matrimonial Union Mark */}
           <NavLink
-            to={isLoggedIn ? "/discover" : "/"}
-            className="flex items-center gap-2 font-bold text-lg hover:opacity-95 transition cursor-pointer"
+            to={isLoggedIn ? '/discover' : '/'}
+            className="flex items-center gap-2 font-bold text-base sm:text-lg hover:opacity-95 transition cursor-pointer shrink-0"
           >
-            <LogoIcon className="w-8 h-8" />
-            <span className="font-serif font-extrabold tracking-wide text-amber-700 dark:text-amber-400 drop-shadow-sm">
+            <LogoIcon className="w-7 h-7 sm:w-8 sm:h-8" />
+            <span className="font-serif font-extrabold tracking-wide text-primary dark:text-accent">
               PrajapatiSamaj
             </span>
           </NavLink>
 
-          {/* Desktop Nav links (Logged In only, hidden on mobile, visible md+) */}
-          {isLoggedIn ? (
+          {/* Desktop Nav links (Logged In only, hidden on mobile) */}
+          {isLoggedIn && (
             <div className="hidden md:flex items-center gap-1">
               <NavLink to="/discover" className={linkClass}>
                 <Compass className="w-3.5 h-3.5" />
-                <span>Discover</span>
+                <span>{g.nav.discover}</span>
               </NavLink>
               <NavLink to="/biodata" className={linkClass}>
                 <FileText className="w-3.5 h-3.5" />
-                <span>Biodata</span>
+                <span>{g.nav.biodata}</span>
               </NavLink>
               <NavLink to="/likes" className={linkClass}>
                 <Heart className="w-3.5 h-3.5" />
-                <span>Likes</span>
+                <span>{g.nav.likes}</span>
               </NavLink>
               <NavLink to="/interests" className={linkClass}>
                 <Send className="w-3.5 h-3.5" />
-                <span>Interests</span>
+                <span>{g.nav.interests}</span>
               </NavLink>
               <NavLink to="/matches" className={linkClass}>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Matches</span>
+                <span>{g.nav.matches}</span>
               </NavLink>
               <NavLink to="/payment" className={linkClass}>
                 <CreditCard className="w-3.5 h-3.5" />
-                <span>Premium</span>
+                <span>{g.nav.premium}</span>
               </NavLink>
-            </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <Link
-                to="/login"
-                className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-primary transition py-1.5 px-3 rounded-lg"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Login</span>
-              </Link>
-              <Link
-                to="/register"
-                className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-light text-white font-semibold text-xs transition shadow-sm"
-              >
-                Register Free
-              </Link>
             </div>
           )}
 
-          {/* User Profile Avatar Popover Menu (Logged in only) */}
-          {isLoggedIn && (
-            <div className="flex items-center gap-2">
+          {/* Right Controls: Global Language + Theme + Auth / Profile Avatar */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <LanguageToggle />
+            <ThemeToggle />
+
+            {isLoggedIn ? (
               <div className="relative group" ref={menuRef}>
                 <button
                   onClick={() => setShowMenu((prev) => !prev)}
-                  title={showExclamation ? "Add partner expectation" : "My Profile & Settings"}
-                  className="relative flex items-center justify-center w-9 h-9 rounded-full
+                  title={showExclamation ? g.nav.addExpectation : g.nav.myProfileSettings}
+                  className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full
                              border-2 border-primary overflow-visible focus:outline-none
-                             hover:ring-2 hover:ring-primary-light transition cursor-pointer shadow-sm"
+                             hover:ring-2 hover:ring-primary-light transition cursor-pointer shadow-sm bg-surface"
                 >
                   {primaryPhotoUrl ? (
                     <img
@@ -180,10 +160,9 @@ const Navbar = () => {
                     <User className="w-4 h-4 text-primary" />
                   )}
 
-                  {/* Uncompleted expectations indicator */}
                   {showExclamation && (
                     <span
-                      title="Add partner expectation"
+                      title={g.nav.addExpectation}
                       className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500
                                  flex items-center justify-center text-white text-[10px] font-bold
                                  shadow pointer-events-none select-none z-10"
@@ -193,89 +172,103 @@ const Navbar = () => {
                   )}
                 </button>
 
-                {/* Hover suggestion tooltip when expectations are empty */}
                 {showExclamation && !showMenu && (
                   <div className="absolute top-full right-0 mt-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200 transform scale-95 group-hover:scale-100 z-50 whitespace-nowrap">
-                    <div className="bg-amber-600 dark:bg-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 border border-amber-300/40">
+                    <div className="bg-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 border border-primary-light/40">
                       <span>💍</span>
-                      <span>Add partner expectation</span>
+                      <span>{g.nav.addExpectation}</span>
                     </div>
                   </div>
                 )}
 
-                {/* Avatar Popover Dropdown Menu */}
                 {showMenu && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-card-dark rounded-2xl shadow-2xl border border-border dark:border-gray-700 py-2 z-50 animate-fade-in space-y-1">
+                  <div className="absolute right-0 mt-2 w-60 bg-card rounded-2xl shadow-2xl border border-border py-2 z-50 animate-fade-in space-y-1">
                     <button
                       onClick={() => { setShowMenu(false); navigate('/profile/edit'); }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-ink hover:bg-surface flex items-center gap-2.5 transition cursor-pointer"
                     >
-                      <User className="w-4 h-4 text-amber-500 shrink-0" />
-                      <span>My Profile &amp; Settings</span>
+                      <User className="w-4 h-4 text-accent shrink-0" />
+                      <span>{g.nav.myProfileSettings}</span>
                     </button>
                     <button
                       onClick={() => { setShowMenu(false); navigate('/profile/edit#photos-upload-section'); }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-ink hover:bg-surface flex items-center gap-2.5 transition cursor-pointer"
                     >
-                      <Camera className="w-4 h-4 text-sky-500 shrink-0" />
-                      <span>Upload &amp; Manage Photos</span>
+                      <Camera className="w-4 h-4 text-primary shrink-0" />
+                      <span>{g.nav.uploadPhotos}</span>
                     </button>
                     <button
                       onClick={() => { setShowMenu(false); navigate('/biodata'); }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-ink hover:bg-surface flex items-center gap-2.5 transition cursor-pointer"
                     >
-                      <FileText className="w-4 h-4 text-purple-500 shrink-0" />
-                      <span>Marriage Biodata Studio</span>
+                      <FileText className="w-4 h-4 text-accent shrink-0" />
+                      <span>{g.nav.biodataStudio}</span>
                     </button>
                     <button
                       onClick={() => { setShowMenu(false); navigate('/profile/expectations'); }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 transition cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-ink hover:bg-surface flex items-center gap-2.5 transition cursor-pointer"
                     >
-                      <Settings className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span>{showExclamation ? 'Add Partner Expectation' : 'Edit Partner Expectation'}</span>
+                      <Settings className="w-4 h-4 text-primary shrink-0" />
+                      <span>{showExclamation ? g.nav.addExpectation : g.nav.editExpectation}</span>
                     </button>
-                    <div className="border-t border-border dark:border-gray-700 my-1"></div>
+                    <div className="border-t border-border my-1"></div>
                     <button
                       onClick={handleLogout}
                       className="w-full px-4 py-2.5 text-left text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2.5 transition cursor-pointer"
                     >
                       <LogOut className="w-4 h-4 text-red-500 shrink-0" />
-                      <span>Logout</span>
+                      <span>{g.nav.logout}</span>
                     </button>
                   </div>
                 )}
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Link
+                  to="/login"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-primary transition py-1.5 px-2.5 rounded-lg"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-primary" />
+                  <span>{g.nav.login}</span>
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-light text-white font-semibold text-xs transition shadow-sm whitespace-nowrap"
+                >
+                  {g.nav.registerFree}
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
 
       {/* Mobile Sticky Bottom Navigation Tab Bar (visible on screens < md when logged in) */}
       {isLoggedIn && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-card-dark/95 backdrop-blur border-t border-border px-1 py-1.5 flex items-center justify-around shadow-2xl">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border px-1 py-1.5 flex items-center justify-around shadow-2xl">
           <NavLink to="/discover" className={mobileTabClass}>
             <Compass className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Discover</span>
+            <span className="mt-0.5">{g.nav.discover}</span>
           </NavLink>
           <NavLink to="/biodata" className={mobileTabClass}>
             <FileText className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Biodata</span>
+            <span className="mt-0.5">{g.nav.biodata}</span>
           </NavLink>
           <NavLink to="/likes" className={mobileTabClass}>
             <Heart className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Likes</span>
+            <span className="mt-0.5">{g.nav.likes}</span>
           </NavLink>
           <NavLink to="/interests" className={mobileTabClass}>
             <Send className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Interests</span>
+            <span className="mt-0.5">{g.nav.interests}</span>
           </NavLink>
           <NavLink to="/matches" className={mobileTabClass}>
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Matches</span>
+            <span className="mt-0.5">{g.nav.matches}</span>
           </NavLink>
           <NavLink to="/payment" className={mobileTabClass}>
             <CreditCard className="w-4 h-4 shrink-0" />
-            <span className="mt-0.5">Premium</span>
+            <span className="mt-0.5">{g.nav.premium}</span>
           </NavLink>
         </div>
       )}

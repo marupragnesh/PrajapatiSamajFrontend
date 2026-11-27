@@ -19,10 +19,10 @@ const ProfileCard = ({ profile }) => {
   return (
     <div
       onClick={handleClick}
-      className="group cursor-pointer rounded-2xl border border-border bg-white dark:bg-card-dark overflow-hidden shadow-sm hover:shadow-md transition duration-200 flex flex-col h-full"
+      className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-sm hover:shadow-md hover:border-primary/40 transition duration-200 flex flex-col h-full"
     >
       {/* Profile photo — resolveImageUrl strips backend host so Vite proxy handles it */}
-      <div className="relative h-48 bg-gray-100 dark:bg-gray-800 overflow-hidden">
+      <div className="relative h-48 bg-surface overflow-hidden">
         {primaryPhotoUrl ? (
           <img
             src={resolveImageUrl(primaryPhotoUrl)}
@@ -30,8 +30,8 @@ const ProfileCard = ({ profile }) => {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            <User className="w-12 h-12 text-gray-300 dark:text-gray-600 stroke-1" />
+          <div className="w-full h-full flex items-center justify-center text-ink-muted">
+            <User className="w-12 h-12 text-accent/50 stroke-1" />
           </div>
         )}
 
@@ -47,17 +47,17 @@ const ProfileCard = ({ profile }) => {
       {/* Profile info */}
       <div className="p-4">
         <div className="flex items-center justify-between gap-1 truncate">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{fullName}</h3>
+          <h3 className="font-semibold text-ink truncate">{fullName}</h3>
           {profile.username && (
             <span className="text-[11px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full flex-shrink-0">
               @{profile.username}
             </span>
           )}
         </div>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-ink-muted mt-1">
           {age} yrs · {city}
         </p>
-        <p className="text-sm text-primary mt-1 truncate">{profession}</p>
+        <p className="text-sm text-primary font-medium mt-1 truncate">{profession}</p>
       </div>
     </div>
   );

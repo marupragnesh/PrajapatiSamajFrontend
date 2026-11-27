@@ -8,9 +8,12 @@ import Spinner from '../components/common/Spinner';
 
 import { registerUser, verifyRegistrationOtp, resendRegistrationOtp } from '../api/authApi';
 import useAuth from '../hooks/useAuth';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 import LogoIcon from '../components/common/LogoIcon';
 import ClearCacheButton from '../components/common/ClearCacheButton';
+import ThemeToggle from '../components/common/ThemeToggle';
+import LanguageToggle from '../components/common/LanguageToggle';
 
 const REG_PENDING_KEY = 'matrimonial_pending_registration';
 
@@ -42,6 +45,7 @@ const getInitialRegistrationState = () => {
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { g } = useLanguage();
 
   const [initial] = useState(() => getInitialRegistrationState());
   const [step, setStep]                 = useState(initial.step); // 1 = Form, 2 = OTP Verification
@@ -169,16 +173,22 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col items-center justify-center px-4 relative">
-      <div className="w-full max-w-md bg-white dark:bg-card-dark rounded-2xl shadow-lg p-6 sm:p-8 border border-border dark:border-gray-800 overflow-hidden">
-        <h1 className="text-2xl font-bold text-primary mb-1 flex items-center gap-2">
-          <LogoIcon className="w-7 h-7 text-primary" />
-          <span>PrajapatiSamaj</span>
-        </h1>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-8 relative transition-colors duration-200">
+      {/* Top-right Global Language & Nude/Dark Theme Controls */}
+      <div className="fixed top-4 right-4 z-30 flex items-center gap-2">
+        <LanguageToggle />
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-md bg-card rounded-3xl shadow-xl p-6 sm:p-8 border border-border overflow-hidden transition-colors duration-200">
+        <Link to="/" className="text-2xl font-bold mb-1 inline-flex items-center gap-2 hover:opacity-90 transition">
+          <LogoIcon className="w-8 h-8" />
+          <span className="font-serif font-extrabold tracking-wide text-primary dark:text-accent">PrajapatiSamaj</span>
+        </Link>
 
         {step === 1 ? (
           <>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">Create your account</p>
+            <p className="text-ink-muted text-sm mb-6">{g.auth.createAccount}</p>
 
             {/* 1-Click Google Sign-Up */}
             <GoogleLoginButton mode="register" onError={(err) => setServerError(err)} />
@@ -186,11 +196,11 @@ const RegisterPage = () => {
             {/* Divider */}
             <div className="relative my-5">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200 dark:border-gray-700" />
+                <div className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white dark:bg-card-dark px-3 text-gray-500 dark:text-gray-400 font-medium">
-                  or register with email
+                <span className="bg-card px-3 text-ink-muted font-medium">
+                  {g.auth.orRegisterEmail}
                 </span>
               </div>
             </div>
@@ -278,22 +288,22 @@ const RegisterPage = () => {
       </div>
 
       {/* Public Legal & Compliance Links (Accessible without login) */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-        <Link to="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+        <Link to="/privacy-policy" className="hover:text-primary transition-colors">{g.footer.privacyPolicy}</Link>
         <span>•</span>
-        <Link to="/terms-conditions" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
+        <Link to="/terms-conditions" className="hover:text-primary transition-colors">{g.footer.termsConditions}</Link>
         <span>•</span>
-        <Link to="/contact" className="hover:text-primary transition-colors">Contact Support</Link>
+        <Link to="/contact" className="hover:text-primary transition-colors">{g.footer.contactSupport}</Link>
         <span>•</span>
         <ClearCacheButton variant="link" />
       </div>
 
       {/* Developer credit */}
-      <p className="mt-3 text-xs text-gray-400 dark:text-gray-500 flex items-center justify-center gap-1">
-        <span>Developed with</span>
-        <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-        <span>by</span>
-        <Link to="/about" className="text-primary hover:underline font-semibold ml-0.5">
+      <p className="mt-3 text-xs text-ink-muted flex items-center justify-center gap-1">
+        <span>{g.footer.craftedWith}</span>
+        <Heart className="w-3.5 h-3.5 text-primary fill-primary" />
+        <span>{g.footer.forCommunityBy}</span>
+        <Link to="/about" className="text-primary dark:text-accent hover:underline font-semibold ml-0.5">
           Pragnesh Maru
         </Link>
       </p>

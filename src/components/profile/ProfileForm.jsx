@@ -6,6 +6,7 @@ import { predictRashiByName, RASHI_OPTIONS } from '../../utils/rashiUtil';
 import { POPULAR_HOBBIES } from '../../utils/hobbiesData';
 import { INDIAN_MOTHER_TONGUES } from '../../utils/languageData';
 import { capitalizeWords, capitalizeSentence, formatOptionalText } from '../../utils/textHelper';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * Reusable profile form — used on ProfileSetupPage and EditProfilePage.
@@ -107,12 +108,11 @@ const ProfileForm = ({
   serverError,
   submitLabel = 'Save Profile',
 }) => {
-  const [lang, setLang] = useState(() => localStorage.getItem('prajapati_lang_pref') || 'gu');
-  const t = translations[lang] || translations.gu;
+  const { lang, setLang } = useLanguage();
+  const t = translations[lang] || translations.en;
 
   const toggleLanguage = (selectedLang) => {
     setLang(selectedLang);
-    localStorage.setItem('prajapati_lang_pref', selectedLang);
   };
 
   const initialTime = parseBirthTime(initialData.birthTime);

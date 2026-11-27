@@ -1,38 +1,38 @@
-import { useEffect, useState } from 'react';
+import { Sun, Moon } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import logger from '../../utils/logger';
 
 /**
- * ThemeToggle — reusable dark / light mode toggle button.
- * Controls the 'dark' class on document.documentElement and persists to localStorage.
+ * ThemeToggle — Global Nude Light / Dark mode switcher with theme-matched icons.
  */
-const ThemeToggle = ({ className = '' }) => {
-  const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem('theme') === 'dark'
-  );
+const ThemeToggle = ({ className = '', showLabel = false }) => {
+  const { isDark, toggleTheme } = useTheme();
+  const { g } = useLanguage();
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  const toggleDark = () => {
-    setDarkMode((prev) => !prev);
-    logger.info('Theme toggled', { darkMode: !darkMode });
+  const handleToggle = () => {
+    toggleTheme();
+    logger.info('Theme toggled', { darkMode: !isDark });
   };
 
   return (
     <button
       type="button"
-      onClick={toggleDark}
-      title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`p-2 rounded-xl border border-border/60 dark:border-gray-700 bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition shadow-sm cursor-pointer flex items-center justify-center text-lg ${className}`}
+      onClick={handleToggle}
+      title={isDark ? g.nav.themeToLight : g.nav.themeToDark}
+      aria-label={isDark ? g.nav.themeToLight : g.nav.themeToDark}
+      className={`inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-xl border border-border bg-card hover:bg-surface text-ink transition-all shadow-sm cursor-pointer ${className}`}
     >
-      {darkMode ? '☀️' : '🌙'}
+      {isDark ? (
+        <Sun className="w-4 h-4 text-accent shrink-0" />
+      ) : (
+        <Moon className="w-4 h-4 text-primary shrink-0" />
+      )}
+      {showLabel && (
+        <span className="text-[11px] font-semibold text-ink">
+          {isDark ? 'Nude' : 'Dark'}
+        </span>
+      )}
     </button>
   );
 };

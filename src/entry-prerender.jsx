@@ -3,6 +3,8 @@ import { StaticRouter } from 'react-router-dom/server';
 import { Routes, Route } from 'react-router-dom';
 import * as HelmetAsyncPkg from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import HomePage from './pages/HomePage';
 import FaqPage from './pages/FaqPage';
 import ContactUsPage from './pages/ContactUsPage';
@@ -21,17 +23,21 @@ export function render(url) {
 
   const html = renderToString(
     <HelmetProvider context={helmetContext}>
-      <StaticRouter location={url}>
-        <AuthProvider>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/faq" element={<FaqPage />} />
-            <Route path="/contact" element={<ContactUsPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms-conditions" element={<TermsConditionsPage />} />
-          </Routes>
-        </AuthProvider>
-      </StaticRouter>
+      <ThemeProvider>
+        <LanguageProvider>
+          <StaticRouter location={url}>
+            <AuthProvider>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/contact" element={<ContactUsPage />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                <Route path="/terms-conditions" element={<TermsConditionsPage />} />
+              </Routes>
+            </AuthProvider>
+          </StaticRouter>
+        </LanguageProvider>
+      </ThemeProvider>
     </HelmetProvider>
   );
 

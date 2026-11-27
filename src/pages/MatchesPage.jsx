@@ -8,6 +8,7 @@ import SkeletonCard from '../components/common/SkeletonCard';
 import EmptyState from '../components/common/EmptyState';
 import { getMatches } from '../api/interestApi';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -16,6 +17,7 @@ import logger from '../utils/logger';
  */
 const MatchesPage = () => {
   const navigate = useNavigate();
+  const { g } = useLanguage();
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -40,31 +42,31 @@ const MatchesPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col">
+    <div className="min-h-screen bg-background text-ink flex flex-col transition-colors duration-200">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
 
         {/* Celebratory banner */}
         {!loading && matches.length > 0 && (
-          <div className="bg-primary/10 border border-primary/20 rounded-2xl px-6 py-4 mb-6 text-center">
+          <div className="bg-primary/10 border border-primary/25 rounded-2xl px-6 py-4 mb-6 text-center">
             <p className="text-lg font-bold text-primary flex items-center justify-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
+              <Sparkles className="w-5 h-5 text-accent" />
               <span>You have {matches.length} mutual match{matches.length > 1 ? 'es' : ''}!</span>
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              These people accepted your interest request
+            <p className="text-sm text-ink-muted mt-1">
+              {g.matches.subtitle}
             </p>
           </div>
         )}
 
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-primary" />
-            <span>Matches</span>
+          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-accent" />
+            <span>{g.matches.title}</span>
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Your mutual connections — both of you said yes!
+          <p className="text-sm text-ink-muted mt-1">
+            {g.matches.subtitle}
           </p>
         </div>
 

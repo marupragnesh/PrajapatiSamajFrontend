@@ -10,18 +10,26 @@ export default {
       },
       colors: {
         primary: {
-          DEFAULT: '#B5451B',
-          light: '#F4A261',
+          DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+          light: 'rgb(var(--color-primary-light) / <alpha-value>)',
+        },
+        accent: 'rgb(var(--color-accent) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        card: {
+          DEFAULT: 'rgb(var(--color-card) / <alpha-value>)',
+          dark: 'rgb(var(--color-card) / <alpha-value>)',
         },
         background: {
-          light: '#FFF8F0',
-          dark: '#1A1A2E',
-        },
-        card: {
-          dark: '#16213E',
+          DEFAULT: 'rgb(var(--color-bg) / <alpha-value>)',
+          light: 'rgb(var(--color-bg) / <alpha-value>)',
+          dark: 'rgb(var(--color-bg) / <alpha-value>)',
         },
         border: {
-          DEFAULT: '#E8D5C4',
+          DEFAULT: 'rgb(var(--color-border) / <alpha-value>)',
+        },
+        ink: {
+          DEFAULT: 'rgb(var(--color-ink) / <alpha-value>)',
+          muted: 'rgb(var(--color-ink-muted) / <alpha-value>)',
         },
         success: '#2D6A4F',
         error: '#C62828',

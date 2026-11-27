@@ -7,6 +7,7 @@ import Spinner from '../components/common/Spinner';
 import BiodataPreview from '../components/biodata/BiodataPreview';
 import { createOrder, verifyPayment, getPaymentStatus } from '../api/paymentApi';
 import { getMyProfile } from '../api/profileApi';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -15,6 +16,7 @@ import logger from '../utils/logger';
  * Allows users to choose from traditional themes, preview auto-filled biodata, and download PDF.
  */
 const BiodataPage = () => {
+  const { g } = useLanguage();
   const [status, setStatus] = useState({ contactUnlocked: false, filtersUnlocked: false, biodataUnlocked: false });
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -104,22 +106,22 @@ const BiodataPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-background text-ink flex flex-col transition-colors duration-200">
       <Navbar />
 
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
         {/* Page Banner */}
         <div className="text-center space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-accent/15 text-accent border border-accent/25">
+            <Sparkles className="w-3.5 h-3.5 text-accent" />
             <span>Traditional Marriage Biodata Generator</span>
           </span>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-primary flex items-center justify-center gap-2.5">
+          <h1 className="text-3xl md:text-4xl font-serif font-extrabold text-primary flex items-center justify-center gap-2.5">
             <FileText className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
-            <span>Marriage Biodata Studio</span>
+            <span>{g.biodata.title}</span>
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
-            Create and download clean, elegant single-page Marriage Biodata auto-filled with your registered profile details &amp; active DP photo.
+          <p className="text-sm text-ink-muted max-w-xl mx-auto">
+            {g.biodata.subtitle}
           </p>
         </div>
 

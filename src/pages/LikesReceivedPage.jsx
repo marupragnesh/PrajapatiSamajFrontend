@@ -8,6 +8,7 @@ import SkeletonCard from '../components/common/SkeletonCard';
 import EmptyState from '../components/common/EmptyState';
 import { getLikesReceived } from '../api/likeApi';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -16,6 +17,7 @@ import logger from '../utils/logger';
  */
 const LikesReceivedPage = () => {
   const navigate = useNavigate();
+  const { g } = useLanguage();
   const [likers, setLikers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,17 +47,17 @@ const LikesReceivedPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col">
+    <div className="min-h-screen bg-background text-ink flex flex-col transition-colors duration-200">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2.5">
-            <Heart className="w-6 h-6 text-rose-500 fill-rose-500" />
-            <span>Likes Received</span>
+          <h1 className="text-2xl font-bold text-ink flex items-center gap-2.5">
+            <Heart className="w-6 h-6 text-primary fill-primary" />
+            <span>{g.likes.title}</span>
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            These people have liked your profile
+          <p className="text-sm text-ink-muted mt-1">
+            {g.likes.subtitle}
           </p>
         </div>
 
@@ -75,9 +77,9 @@ const LikesReceivedPage = () => {
 
         {!loading && likers.length === 0 && (
           <EmptyState
-            icon={<Heart className="w-10 h-10 text-gray-400 stroke-1" />}
-            title="No Likes Yet"
-            message="No one has liked your profile yet. Complete your profile and add photos to get more visibility!"
+            icon={<Heart className="w-10 h-10 text-accent stroke-1" />}
+            title={g.likes.emptyReceived}
+            message="Complete your profile and add photos to get more visibility!"
           />
         )}
       </main>

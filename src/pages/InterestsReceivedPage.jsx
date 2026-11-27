@@ -26,6 +26,7 @@ import {
   cancelInterest,
 } from '../api/interestApi';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -42,6 +43,7 @@ import logger from '../utils/logger';
  */
 const InterestsReceivedPage = () => {
   const navigate = useNavigate();
+  const { g } = useLanguage();
 
   // Active main tab: 'received' (default) or 'sent'
   const [activeMainTab, setActiveMainTab] = useState('received');
@@ -138,18 +140,18 @@ const InterestsReceivedPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col">
+    <div className="min-h-screen bg-background text-ink flex flex-col transition-colors duration-200">
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
         {/* Header Title */}
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2.5">
             <Send className="w-6 h-6 text-primary" />
-            <span>Interest Hub</span>
+            <span>{g.interests.title}</span>
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            View all interest requests you have sent and manage incoming requests received from other members.
+          <p className="text-xs sm:text-sm text-ink-muted">
+            {g.interests.subtitle}
           </p>
         </div>
 
@@ -160,16 +162,16 @@ const InterestsReceivedPage = () => {
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 ${
               activeMainTab === 'sent'
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 border border-border hover:border-primary'
+                : 'bg-card text-ink-muted border border-border hover:border-primary hover:text-ink'
             }`}
           >
             <Send className="w-4 h-4" />
-            <span>Sent Interests</span>
+            <span>{g.interests.sentTab}</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                 activeMainTab === 'sent'
                   ? 'bg-white text-primary'
-                  : 'bg-primary/10 text-primary dark:bg-primary/20'
+                  : 'bg-primary/10 text-primary'
               }`}
             >
               {sentCounts.all}
@@ -181,16 +183,16 @@ const InterestsReceivedPage = () => {
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 ${
               activeMainTab === 'received'
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 border border-border hover:border-primary'
+                : 'bg-card text-ink-muted border border-border hover:border-primary hover:text-ink'
             }`}
           >
             <Inbox className="w-4 h-4" />
-            <span>Received Requests</span>
+            <span>{g.interests.receivedTab}</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                 activeMainTab === 'received'
                   ? 'bg-white text-primary'
-                  : 'bg-primary/10 text-primary dark:bg-primary/20'
+                  : 'bg-primary/10 text-primary'
               }`}
             >
               {receivedInterests.length}

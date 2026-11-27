@@ -16,6 +16,7 @@ import Spinner from '../components/common/Spinner';
 import PaymentResultModal from '../components/payment/PaymentResultModal';
 import { createOrder, verifyPayment, getPaymentStatus } from '../api/paymentApi';
 import { getMyProfile } from '../api/profileApi';
+import { useLanguage } from '../context/LanguageContext';
 import logger from '../utils/logger';
 
 /**
@@ -172,8 +173,8 @@ const TRANSLATIONS = {
 };
 
 const PaymentPage = () => {
-  const [lang, setLang] = useState('en'); // 'en' | 'gu'
-  const t = TRANSLATIONS[lang];
+  const { lang, setLang } = useLanguage();
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const [status, setStatus] = useState({
     membershipTier: 'FREE',

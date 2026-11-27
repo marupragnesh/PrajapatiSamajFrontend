@@ -1,0 +1,49 @@
+/**
+ * Centralized Theme Color Palette (Warm Editorial Nude Light + Midnight Heritage Dark).
+ *
+ * All UI backgrounds, cards, borders, typography, primary actions, and icons reference these
+ * CSS variables via tailwind.config.js. Update values here to retheme the entire website.
+ * RGB space-separated triples support Tailwind opacity modifiers (e.g. bg-primary/10).
+ */
+
+:root {
+  /* Light / White Mode — Warm Editorial Nude */
+  --color-bg: 250 246 241;             /* #FAF6F1 Ivory Cream */
+  --color-surface: 243 234 224;        /* #F3EAE0 Warm Sand */
+  --color-card: 255 253 250;           /* #FFFDFA Silk Nude Card */
+  --color-border: 230 215 200;         /* #E6D7C8 Soft Warm Nude Border */
+
+  --color-ink: 44 29 23;               /* #2C1D17 Deep Espresso Text */
+  --color-ink-muted: 122 100 88;       /* #7A6458 Warm Taupe Muted Text */
+
+  --color-primary: 181 69 27;          /* #B5451B Heritage Terracotta */
+  --color-primary-light: 217 119 6;    /* #D97706 Burnished Amber Gold */
+  --color-accent: 194 120 3;           /* #C27803 Warm Matrimonial Gold */
+
+  /* Brand Icon & Logo Gradient Stops */
+  --brand-grad-start: #D97706;
+  --brand-grad-mid: #B5451B;
+  --brand-grad-end: #92400E;
+  --brand-glow: #F59E0B;
+}
+
+.dark {
+  /* Dark Mode — Midnight Heritage */
+  --color-bg: 20 21 38;                /* #141526 Deep Midnight Navy */
+  --color-surface: 30 35 62;           /* #1E233E Elevated Indigo Slate */
+  --color-card: 24 31 56;              /* #181F38 Rich Night Card */
+  --color-border: 49 58 92;            /* #313A5C Crisp Night Border */
+
+  --color-ink: 244 240 234;            /* #F4F0EA Warm Pearl Text */
+  --color-ink-muted: 166 173 196;      /* #A6ADC4 Muted Slate Text */
+
+  --color-primary: 217 107 58;         /* #D96B3A Vibrant Terracotta */
+  --color-primary-light: 244 162 97;   /* #F4A261 Soft Apricot Copper */
+  --color-accent: 245 158 11;          /* #F59E0B Luminous Gold */
+
+  /* Brand Icon & Logo Gradient Stops */
+  --brand-grad-start: #FDE68A;
+  --brand-grad-mid: #F59E0B;
+  --brand-grad-end: #D97706;
+  --brand-glow: #FEF3C7;
+}

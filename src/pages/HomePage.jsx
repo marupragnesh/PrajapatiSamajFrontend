@@ -15,69 +15,20 @@ import Footer from '../components/common/Footer';
 import Seo from '../seo/Seo';
 import { buildOrganizationSchema, buildWebSiteSchema } from '../seo/schemas';
 import { FAQ_ITEMS } from '../data/faqData';
+import { useLanguage } from '../context/LanguageContext';
 
-const STEPS = [
-  {
-    step: '01',
-    icon: UserPlus,
-    title: 'Register & Verify',
-    description: 'Sign up with your email and OTP verification in minutes, or continue with Google.',
-  },
-  {
-    step: '02',
-    icon: FileText,
-    title: 'Build Your Profile & Biodata',
-    description: 'Add family, education, horoscope details, and upload up to 10 photos.',
-  },
-  {
-    step: '03',
-    icon: HeartHandshake,
-    title: 'Connect Safely',
-    description: 'Browse profiles, send interest requests, and share contact details only on your terms.',
-  },
-];
-
-const FEATURES = [
-  {
-    icon: Sparkles,
-    title: 'Free Profile Registration',
-    description: 'Create your matrimonial profile and partner expectations at no cost.',
-  },
-  {
-    icon: Camera,
-    title: 'Photo Privacy & Control',
-    description: 'Upload up to 10 photos and manage your primary display picture anytime.',
-  },
-  {
-    icon: HeartHandshake,
-    title: 'Interest Requests & Matches',
-    description: 'Send, accept, or decline interest requests with full control over your responses.',
-  },
-  {
-    icon: FileText,
-    title: 'Marriage Biodata Studio',
-    description: 'Generate clean single-page A4 traditional marriage biodata PDFs.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Privacy First',
-    description: 'Mobile numbers and residential addresses are masked by default for non-owners.',
-  },
-  {
-    icon: Users,
-    title: 'Family-Friendly Profiles',
-    description: 'Profiles can be managed by self, parents, siblings, or relatives with clear attribution.',
-  },
-];
+const STEP_ICONS = [UserPlus, FileText, HeartHandshake];
+const FEATURE_ICONS = [Sparkles, Camera, HeartHandshake, FileText, ShieldCheck, Users];
 
 /**
  * Public landing page rendered at "/" for logged-out visitors and search crawlers.
  */
 const HomePage = () => {
+  const { g } = useLanguage();
   const shortFaqs = FAQ_ITEMS.slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-background text-ink flex flex-col transition-colors duration-200">
       <Seo
         title="Prajapati Samaj Matrimony — Trusted Matrimonial Platform | PrajapatiSamaj"
         description="Trusted matrimonial platform for Prajapati Samaj families in Gujarat and India. Create a free profile, connect safely, and generate traditional A4 marriage biodata PDFs."
@@ -90,20 +41,20 @@ const HomePage = () => {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-14 text-center space-y-6">
-          <span className="inline-block px-3.5 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary">
-            Prajapati Samaj Community Matrimony
+          <span className="inline-block px-4 py-1.5 text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20">
+            {g.home.badge}
           </span>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight">
-            Prajapati Samaj Matrimony
+          <h1 className="text-3xl sm:text-5xl font-serif font-extrabold tracking-tight text-ink leading-tight">
+            {g.home.h1}
           </h1>
 
-          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            A trusted, private matrimonial platform for Prajapati Samaj families to connect with dignity and clarity.
+          <p className="text-base sm:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed">
+            {g.home.subtitle}
           </p>
 
-          <p className="text-sm sm:text-base font-medium text-amber-600 dark:text-amber-400" lang="gu">
-            પ્રજાપતિ સમાજ માટે વિશ્વસનીય અને સુરક્ષિત લગ્ન પરિચય મંચ.
+          <p className="text-sm sm:text-base font-medium text-accent" lang="gu">
+            {g.home.gujLine}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -111,14 +62,14 @@ const HomePage = () => {
               to="/register"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary-light text-white font-bold text-sm shadow-lg transition"
             >
-              <span>Create Free Profile</span>
+              <span>{g.home.ctaPrimary}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-border dark:border-gray-700 bg-white dark:bg-card-dark text-gray-800 dark:text-gray-100 font-semibold text-sm hover:border-primary/50 transition"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-border bg-card hover:bg-surface text-ink font-semibold text-sm hover:border-primary/50 transition shadow-sm"
             >
-              Sign In to Your Account
+              {g.home.ctaSecondary}
             </Link>
           </div>
         </section>
@@ -126,32 +77,34 @@ const HomePage = () => {
         {/* How It Works */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <div className="text-center mb-8 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              How PrajapatiSamaj Works
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink">
+              {g.home.howTitle}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Get started in three simple steps
+            <p className="text-sm text-ink-muted">
+              {g.home.howSubtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {STEPS.map((item) => {
-              const Icon = item.icon;
+            {g.home.steps.map((item, idx) => {
+              const Icon = STEP_ICONS[idx] || UserPlus;
               return (
                 <article
-                  key={item.step}
-                  className="bg-white dark:bg-card-dark rounded-2xl p-6 border border-border dark:border-gray-800 shadow-sm space-y-3"
+                  key={idx}
+                  className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-md transition space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-bold text-gray-400">STEP {item.step}</span>
+                    <span className="text-xs font-bold text-ink-muted">
+                      {g.home.stepWord} 0{idx + 1}
+                    </span>
                   </div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-base font-bold text-ink">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  <p className="text-sm text-ink-muted leading-relaxed">
                     {item.description}
                   </p>
                 </article>
@@ -163,29 +116,29 @@ const HomePage = () => {
         {/* Features */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <div className="text-center mb-8 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              Platform Features
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink">
+              {g.home.featuresTitle}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Designed for privacy, family clarity, and traditional biodata sharing
+            <p className="text-sm text-ink-muted">
+              {g.home.featuresSubtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FEATURES.map((feat) => {
-              const Icon = feat.icon;
+            {g.home.features.map((feat, idx) => {
+              const Icon = FEATURE_ICONS[idx] || Sparkles;
               return (
                 <article
-                  key={feat.title}
-                  className="bg-white dark:bg-card-dark rounded-2xl p-6 border border-border dark:border-gray-800 shadow-sm space-y-2.5"
+                  key={idx}
+                  className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-md transition space-y-2.5"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-base font-bold text-ink">
                     {feat.title}
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  <p className="text-sm text-ink-muted leading-relaxed">
                     {feat.description}
                   </p>
                 </article>
@@ -196,28 +149,28 @@ const HomePage = () => {
 
         {/* Who It Is For */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-          <div className="bg-white dark:bg-card-dark rounded-2xl p-6 sm:p-8 border border-border dark:border-gray-800 shadow-sm space-y-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-              Who PrajapatiSamaj Is For
+          <div className="bg-card rounded-2xl p-6 sm:p-8 border border-border shadow-sm space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-ink">
+              {g.home.whoTitle}
             </h2>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
-              Built exclusively for Prajapati Samaj brides, grooms, and parents or guardians managing family profiles across Gujarat and India. Filter matches by age, marital status, city, state, mother tongue, diet, and surname while keeping personal contact details protected.
+            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+              {g.home.whoBody}
             </p>
           </div>
         </section>
 
         {/* Short FAQ */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <h2 className="text-2xl font-bold text-ink flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-primary" />
-              <span>Frequently Asked Questions</span>
+              <span>{g.home.faqHeading}</span>
             </h2>
             <Link
               to="/faq"
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-sm font-semibold text-primary dark:text-accent hover:underline"
             >
-              Read all Prajapati Samaj matrimony FAQs &rarr;
+              {g.home.faqAllLink}
             </Link>
           </div>
 
@@ -225,12 +178,12 @@ const HomePage = () => {
             {shortFaqs.map((item) => (
               <article
                 key={item.question}
-                className="bg-white dark:bg-card-dark rounded-2xl p-5 border border-border dark:border-gray-800 space-y-2"
+                className="bg-card rounded-2xl p-5 border border-border space-y-2 shadow-sm"
               >
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                <h3 className="text-sm font-bold text-ink">
                   {item.question}
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                <p className="text-sm text-ink-muted leading-relaxed">
                   {item.answer}
                 </p>
               </article>
@@ -240,26 +193,26 @@ const HomePage = () => {
 
         {/* Bottom CTA */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-14">
-          <div className="rounded-2xl p-8 bg-gradient-to-r from-primary/15 via-primary/5 to-amber-500/10 border border-primary/20 text-center space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Ready to begin your search?
+          <div className="rounded-3xl p-8 bg-gradient-to-r from-primary/15 via-surface to-accent/15 border border-primary/25 text-center space-y-4 shadow-sm">
+            <h2 className="text-2xl font-bold text-ink">
+              {g.home.ctaBottomTitle}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-300 max-w-xl mx-auto">
-              Create your free Prajapati Samaj matrimonial profile today and explore compatible family matches.
+            <p className="text-sm text-ink-muted max-w-xl mx-auto">
+              {g.home.ctaBottomBody}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
               <Link
                 to="/register"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-primary hover:bg-primary-light text-white font-bold text-sm shadow transition"
               >
-                <span>Register Free</span>
+                <span>{g.home.ctaBottomBtn}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/contact"
-                className="text-sm font-semibold text-gray-700 dark:text-gray-200 hover:text-primary transition"
+                className="text-sm font-semibold text-ink hover:text-primary transition"
               >
-                Contact Support
+                {g.home.contactSupport}
               </Link>
             </div>
           </div>
