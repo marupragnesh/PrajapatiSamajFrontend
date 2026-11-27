@@ -1,7 +1,7 @@
 import Navbar from '../../components/common/Navbar';
 
 /**
- * DisclaimerPage — Copied from Razorpay-site disclaimer.html
+ * DisclaimerPage — Legal Disclaimer for PrajapatiSamaj Matrimonial (prajapatimarriage.online).
  */
 const DisclaimerPage = () => {
   return (
@@ -11,35 +11,35 @@ const DisclaimerPage = () => {
       <main className="max-w-3xl mx-auto px-4 py-10 flex-1 w-full">
         <div className="bg-white dark:bg-card-dark rounded-2xl p-6 sm:p-10 shadow-md border border-border space-y-6">
           <div>
-            <span className="text-xs font-bold text-primary uppercase tracking-widest">Legal</span>
+            <span className="text-xs font-bold text-primary uppercase tracking-widest">Legal &amp; Compliance</span>
             <h1 className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 mt-1">Disclaimer</h1>
-            <p className="text-xs text-gray-400 mt-1">Last updated: July 2026</p>
+            <p className="text-xs text-gray-400 mt-1">Last updated: November 2026</p>
           </div>
 
           <div className="prose dark:prose-invert text-sm text-gray-700 dark:text-gray-300 space-y-4 leading-relaxed border-t border-border pt-6">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">General Information</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Matrimonial Platform Role</h2>
             <p>
-              The content on this website is provided for general informational purposes about my services. It is not a guarantee of specific outcomes, timelines, or results for any project.
+              <strong>PrajapatiSamaj</strong> (<a href="https://prajapatimarriage.online" className="text-primary font-semibold hover:underline">prajapatimarriage.online</a>) is a community matrimonial platform designed to help Prajapati Samaj families connect and share marriage biodata. We provide a digital platform for profile discovery and communication, not a marriage brokerage or background-verification agency.
             </p>
 
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">No Professional Guarantee</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">User-Submitted Information</h2>
             <p>
-              Any services I provide are subject to the specific written agreement made with you for that project. Nothing on this website constitutes a binding offer or contract on its own.
+              All profile details, photographs, horoscope/rashi data, educational qualifications, income figures, and family information displayed on prajapatimarriage.online are submitted directly by members or their family representatives. While we enforce email verification and community guidelines, we do not independently verify the accuracy of user-provided statements.
             </p>
 
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">External Links</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">No Marriage Guarantee</h2>
             <p>
-              This website may link to third-party websites or tools. I am not responsible for the content, accuracy, or practices of those external sites.
+              Registration or upgrading to a paid membership plan on prajapatimarriage.online unlocks platform features (such as expanded profile browsing, filters, and contact visibility) and does not guarantee a match or marriage outcome. Families should always conduct their own personal verification before making matrimonial decisions.
             </p>
 
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">Limitation of Liability</h2>
             <p>
-              While I make reasonable efforts to keep the information on this site accurate and up to date, I make no warranties about its completeness and am not liable for any loss arising from reliance on it.
+              PrajapatiSamaj and its operators are not liable for any dispute, misrepresentation, or loss arising from interactions or offline meetings between members.
             </p>
 
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 pt-2">Contact</h2>
             <p>
-              Questions about this disclaimer can be sent to{' '}
+              Questions or profile abuse reports can be sent to{' '}
               <a href="mailto:pragneshmaru12112001@gmail.com" className="text-primary font-semibold hover:underline">
                 pragneshmaru12112001@gmail.com
               </a>.
@@ -49,7 +49,7 @@ const DisclaimerPage = () => {
       </main>
 
       <footer className="py-6 text-center text-xs text-gray-400 border-t border-border">
-        &copy; 2026 Pragnesh Maru. All rights reserved.
+        &copy; 2026 PrajapatiSamaj (prajapatimarriage.online). All rights reserved.
       </footer>
     </div>
   );

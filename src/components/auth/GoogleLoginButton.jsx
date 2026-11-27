@@ -144,13 +144,13 @@ const GoogleLoginButton = ({ mode = 'login', onError }) => {
         cancel_on_tap_outside: true,
       });
 
-      // Calculate width to fit container exactly, clamped within Google's allowed bounds (200px - 400px)
+      // Subtract 6px breathing room so Google's GIS iframe border and right-side G icon are never clipped
       const containerWidth =
         containerRef.current?.getBoundingClientRect?.()?.width ||
         containerRef.current?.clientWidth ||
         buttonRef.current?.parentElement?.clientWidth ||
         300;
-      const computedWidth = Math.max(200, Math.min(Math.floor(containerWidth), 400));
+      const computedWidth = Math.max(200, Math.min(Math.floor(containerWidth) - 6, 400));
 
       // Clear previous button DOM nodes
       buttonRef.current.innerHTML = '';

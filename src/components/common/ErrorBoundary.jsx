@@ -40,7 +40,7 @@ class ErrorBoundary extends React.Component {
     const now = Date.now();
     if (isChunkLoadFailed && (!lastAttempt || now - parseInt(lastAttempt, 10) > 20000)) {
       sessionStorage.setItem('chunk_reload_attempted', now.toString());
-      clearSiteCacheAndReload();
+      window.location.reload();
     }
   }
 
@@ -80,6 +80,11 @@ class ErrorBoundary extends React.Component {
             <p className="text-[11px] text-gray-400 dark:text-gray-500">
               No account data or photos will be lost. Only local temporary files are cleared.
             </p>
+            {this.state.error?.message && (
+              <p className="text-[10px] text-gray-500 dark:text-gray-500 font-mono break-all pt-1">
+                {this.state.error.message}
+              </p>
+            )}
           </div>
         </div>
       );

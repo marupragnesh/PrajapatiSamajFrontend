@@ -18,6 +18,7 @@ const MAX_PHOTOS = 10;
 const PhotoUpload = ({ photos = [], onPhotosChange }) => {
   const [uploading, setUploading]               = useState(false);
   const [uploadProgress, setUploadProgress]     = useState('');
+  const [uploadPercent, setUploadPercent]       = useState(0);
   const [deleteTarget, setDeleteTarget]         = useState(null);
   const [deleting, setDeleting]                 = useState(false);
   const [settingPrimaryId, setSettingPrimaryId] = useState(null);
@@ -51,27 +52,40 @@ const PhotoUpload = ({ photos = [], onPhotosChange }) => {
     if (!adjustedFiles || adjustedFiles.length === 0) return;
 
     setUploading(true);
+    setUploadPercent(0);
     let lastUpdatedProfile = null;
 
     try {
-      for (let i = 0; i < adjustedFiles.length; i++) {
+      const total = adjustedFiles.length;
+      for (let i = 0; i < total; i++) {
         const file = adjustedFiles[i];
-        setUploadProgress(`Uploading ${i + 1} of ${adjustedFiles.length}...`);
+        const photoLabel = total > 1 ? `photo ${i + 1} of ${total}` : 'photo';
         logger.info(`Processing & compressing photo ${i + 1}`, { fileName: file.name, size: file.size });
 
         const compressed = await imageCompression(file, {
           maxSizeMB: 1,
           maxWidthOrHeight: 1200,
           useWebWorker: true,
+          onProgress: (p) => {
+            const overall = Math.round(((i + (p / 100) * 0.4) / total) * 100);
+            setUploadPercent(overall);
+            setUploadProgress(`Compressing ${photoLabel}... ${overall}% complete`);
+          },
         });
 
         const formData = new FormData();
         formData.append('photo', compressed, file.name || `photo_${Date.now()}.jpg`);
 
-        lastUpdatedProfile = await uploadPhoto(formData);
+        lastUpdatedProfile = await uploadPhoto(formData, (p) => {
+          const overall = Math.round(((i + 0.4 + (p / 100) * 0.6) / total) * 100);
+          setUploadPercent(overall);
+          setUploadProgress(`Uploading ${photoLabel}... ${overall}% complete`);
+        });
         logger.info(`Photo ${i + 1} uploaded successfully`);
       }
 
+      setUploadPercent(100);
+      setUploadProgress('100% complete!');
       toast.success(
         adjustedFiles.length > 1
           ? `All ${adjustedFiles.length} photos uploaded successfully!`
@@ -84,6 +98,7 @@ const PhotoUpload = ({ photos = [], onPhotosChange }) => {
     } finally {
       setUploading(false);
       setUploadProgress('');
+      setUploadPercent(0);
     }
   };
 
@@ -196,6 +211,20 @@ const PhotoUpload = ({ photos = [], onPhotosChange }) => {
             {uploading ? <Spinner color="primary" /> : '📷'}
             {uploading ? uploadProgress || 'Uploading...' : 'Select Photo(s) to Upload'}
           </label>
+          {uploading && (
+            <div className="mt-3 max-w-sm space-y-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-300">
+                <span className="truncate pr-2">{uploadProgress}</span>
+                <span className="text-primary font-bold shrink-0">{uploadPercent}%</span>
+              </div>
+              <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-200"
+                  style={{ width: `${uploadPercent}%` }}
+                />
+              </div>
+            </div>
+          )}
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
             You can select multiple photos from file manager and adjust aspect ratio, crop &amp; zoom before uploading.
           </p>

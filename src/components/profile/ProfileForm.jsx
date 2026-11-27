@@ -5,6 +5,7 @@ import { translations } from '../../utils/translations';
 import { predictRashiByName, RASHI_OPTIONS } from '../../utils/rashiUtil';
 import { POPULAR_HOBBIES } from '../../utils/hobbiesData';
 import { INDIAN_MOTHER_TONGUES } from '../../utils/languageData';
+import { capitalizeWords, capitalizeSentence, formatOptionalText } from '../../utils/textHelper';
 
 /**
  * Reusable profile form — used on ProfileSetupPage and EditProfilePage.
@@ -303,39 +304,42 @@ const ProfileForm = ({
     }
     setErrors({});
 
+    const formattedName = capitalizeWords(form.name);
+    const formattedSurname = capitalizeWords(form.surname);
+
     onSubmit({
-      name:              form.name.trim(),
-      surname:           form.surname.trim(),
-      fullName:          `${form.name.trim()} ${form.surname.trim()}`,
+      name:              formattedName,
+      surname:           formattedSurname,
+      fullName:          `${formattedName} ${formattedSurname}`.trim(),
       age:               Number(form.age),
       gender:            form.gender,
       maritalStatus:     form.maritalStatus,
-      city:              form.city.trim(),
+      city:              capitalizeWords(form.city),
       mobileNo:          form.mobileNo.trim(),
       alternateMobileNo: form.alternateMobileNo.trim() || null,
-      addressLine:       form.addressLine.trim(),
-      state:             form.state.trim(),
+      addressLine:       capitalizeWords(form.addressLine),
+      state:             capitalizeWords(form.state),
       pincode:           form.pincode.trim(),
-      education:         form.education.trim(),
-      profession:        form.profession.trim(),
+      education:         capitalizeWords(form.education),
+      profession:        capitalizeWords(form.profession),
       dateOfBirth:       form.dateOfBirth,
       birthTime:         form.birthTime.trim(),
       weight:            Number(form.weight),
       bloodGroup:        form.bloodGroup || null,
-      birthPlace:        form.birthPlace.trim(),
+      birthPlace:        capitalizeWords(form.birthPlace),
       hasMangal:         form.hasMangal !== undefined ? form.hasMangal : null,
       hasSani:           form.hasSani !== undefined ? form.hasSani : null,
-      fatherName:        form.fatherName.trim(),
-      fatherOccupation:  form.fatherOccupation.trim() || null,
-      motherName:        form.motherName.trim(),
-      motherOccupation:  form.motherOccupation.trim() || null,
-      description:       form.description.trim()      || null,
+      fatherName:        capitalizeWords(form.fatherName),
+      fatherOccupation:  formatOptionalText(form.fatherOccupation),
+      motherName:        capitalizeWords(form.motherName),
+      motherOccupation:  formatOptionalText(form.motherOccupation),
+      description:       formatOptionalText(form.description, capitalizeSentence),
       height:            form.height   || null,
       income:            form.income   || null,
-      gotra:             form.gotra    || null,
+      gotra:             formatOptionalText(form.gotra),
       diet:              form.diet,
-      religion:          form.religion || null,
-      hobbies:           form.hobbies  || null,
+      religion:          formatOptionalText(form.religion),
+      hobbies:           formatOptionalText(form.hobbies),
       managedBy:         form.managedBy || 'Self',
       rashi:             form.rashi    || null,
     });

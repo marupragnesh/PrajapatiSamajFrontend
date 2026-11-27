@@ -20,6 +20,7 @@ import imageCompression from 'browser-image-compression';
 import { INDIAN_STATES, getCitiesByState } from '../../utils/indiaLocationData';
 import { INDIAN_MOTHER_TONGUES } from '../../utils/languageData';
 import { uploadPhoto, saveExpectations } from '../../api/profileApi';
+import { capitalizeWords, capitalizeSentence, formatOptionalText } from '../../utils/textHelper';
 import logger from '../../utils/logger';
 
 const MARITAL_STATUS_OPTIONS = [
@@ -83,6 +84,7 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitProgress, setSubmitProgress] = useState('');
+  const [submitPercent, setSubmitPercent] = useState(0);
 
   // ── Form State ──
   const [formData, setFormData] = useState({
@@ -350,24 +352,25 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
     if (!validateStep(5)) return;
 
     setSubmitting(true);
-    setSubmitProgress('Saving your profile details...');
+    setSubmitPercent(10);
+    setSubmitProgress('Saving your profile details... 10%');
     try {
-      // 1. Prepare profile payload
+      // 1. Prepare profile payload with clean Title Case / Sentence Case formatting for biodata
       const profilePayload = {
-        name: formData.name.trim(),
-        surname: formData.surname.trim(),
+        name: capitalizeWords(formData.name),
+        surname: capitalizeWords(formData.surname),
         gender: formData.gender,
         maritalStatus: formData.maritalStatus,
         motherTongue: formData.motherTongue,
         managedBy: formData.managedBy,
-        fatherName: formData.fatherName.trim(),
-        fatherOccupation: formData.fatherOccupation.trim() || null,
-        motherName: formData.motherName.trim(),
-        motherOccupation: formData.motherOccupation.trim() || null,
+        fatherName: capitalizeWords(formData.fatherName),
+        fatherOccupation: formatOptionalText(formData.fatherOccupation),
+        motherName: capitalizeWords(formData.motherName),
+        motherOccupation: formatOptionalText(formData.motherOccupation),
         dateOfBirth: formData.dateOfBirth,
         age: computedAge || formData.age,
         birthTime: formData.birthTime.trim(),
-        birthPlace: formData.birthPlace.trim(),
+        birthPlace: capitalizeWords(formData.birthPlace),
         rashi: formData.rashi || null,
         weight: parseFloat(formData.weight),
         diet: formData.diet,
@@ -377,12 +380,12 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
         city: formData.city,
         mobileNo: formData.mobileNo.trim(),
         alternateMobileNo: formData.alternateMobileNo.trim() || null,
-        addressLine: formData.addressLine.trim(),
+        addressLine: capitalizeWords(formData.addressLine),
         pincode: formData.pincode.trim(),
-        education: formData.education.trim(),
-        profession: formData.profession.trim(),
+        education: capitalizeWords(formData.education),
+        profession: capitalizeWords(formData.profession),
         income: formData.income.trim() || null,
-        description: formData.description.trim() || null,
+        description: formatOptionalText(formData.description, capitalizeSentence),
       };
 
       logger.info('Submitting Profile Wizard form data', profilePayload);
@@ -390,28 +393,42 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
         await onCreateProfile(profilePayload);
       }
 
-      // 2. Upload photos sequentially (primary photo first so it becomes DP)
+      // 2. Upload photos sequentially (primary photo first so it becomes DP) with real-time % progress
       const orderedPhotos = [
         ...selectedPhotos.filter((p) => p.isPrimary),
         ...selectedPhotos.filter((p) => !p.isPrimary),
       ];
       if (orderedPhotos.length > 0) {
-        for (let i = 0; i < orderedPhotos.length; i++) {
+        const total = orderedPhotos.length;
+        for (let i = 0; i < total; i++) {
           const item = orderedPhotos[i];
-          setSubmitProgress(`Compressing & uploading photo ${i + 1} of ${orderedPhotos.length}...`);
+          const photoLabel = `photo ${i + 1} of ${total}`;
+
           const compressed = await imageCompression(item.file, {
             maxSizeMB: 1,
             maxWidthOrHeight: 1200,
             useWebWorker: true,
+            onProgress: (p) => {
+              const overall = Math.round(15 + ((i + (p / 100) * 0.4) / total) * 75);
+              setSubmitPercent(overall);
+              setSubmitProgress(`Compressing ${photoLabel}... ${overall}% complete`);
+            },
           });
+
           const fd = new FormData();
           fd.append('photo', compressed, item.file.name || `photo_${Date.now()}.jpg`);
-          await uploadPhoto(fd);
+
+          await uploadPhoto(fd, (p) => {
+            const overall = Math.round(15 + ((i + 0.4 + (p / 100) * 0.6) / total) * 75);
+            setSubmitPercent(overall);
+            setSubmitProgress(`Uploading ${photoLabel}... ${overall}% complete`);
+          });
         }
       }
 
       // 3. Save auto-generated / customized partner expectations
-      setSubmitProgress('Saving partner expectations...');
+      setSubmitPercent(95);
+      setSubmitProgress('Saving partner expectations... 95% complete');
       try {
         const expPayload = {
           minAge: formData.prefMinAge || 18,
@@ -425,6 +442,8 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
         logger.warn('Non-fatal: could not auto-save expectations', expErr);
       }
 
+      setSubmitPercent(100);
+      setSubmitProgress('100% complete!');
       toast.success('Profile created successfully! Welcome to PrajapatiSamaj 🎉');
       if (onComplete) {
         await onComplete(profilePayload);
@@ -435,6 +454,7 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
     } finally {
       setSubmitting(false);
       setSubmitProgress('');
+      setSubmitPercent(0);
     }
   };
 
@@ -1279,6 +1299,22 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
           </div>
         )}
       </div>
+
+      {/* ── Submission & Upload Progress Bar ── */}
+      {submitting && (
+        <div className="px-4 sm:px-6 py-3 bg-primary/5 dark:bg-primary/10 border-t border-border/60 dark:border-gray-800 space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-gray-700 dark:text-gray-200">
+            <span className="truncate pr-2">{submitProgress || 'Completing Registration...'}</span>
+            <span className="text-primary font-bold shrink-0">{submitPercent}%</span>
+          </div>
+          <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-primary to-rose-500 transition-all duration-200"
+              style={{ width: `${submitPercent}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* ── Card Footer Actions (Next / Prev / Submit) ── */}
       <div className="bg-gray-50 dark:bg-gray-800/80 border-t border-border/60 dark:border-gray-800 p-4 sm:p-6 flex items-center justify-between">

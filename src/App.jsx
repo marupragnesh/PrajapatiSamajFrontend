@@ -6,35 +6,61 @@ import { pingBackend } from './api/healthApi';
 import Seo from './seo/Seo';
 
 /**
+ * Retries a failed dynamic chunk import once by reloading the page (stale hash after deploy).
+ * Guarded by a 15-second sessionStorage timestamp so it never loops infinitely.
+ */
+const lazyWithRetry = (importer) =>
+  lazy(async () => {
+    const retryKey = 'chunk_lazy_retry';
+    try {
+      const mod = await importer();
+      if (typeof window !== 'undefined') sessionStorage.removeItem(retryKey);
+      return mod;
+    } catch (error) {
+      if (typeof window !== 'undefined') {
+        const lastRetry = sessionStorage.getItem(retryKey);
+        const now = Date.now();
+        if (!lastRetry || now - parseInt(lastRetry, 10) > 15000) {
+          sessionStorage.setItem(retryKey, now.toString());
+          window.location.reload();
+          // Keep promise pending while browser reloads so ErrorBoundary does not flash
+          return new Promise(() => {});
+        }
+      }
+      throw error;
+    }
+  });
+
+/**
  * Lazy load all page-level components — only downloaded when first visited.
  */
-const HomePage              = lazy(() => import('./pages/HomePage'));
-const FaqPage               = lazy(() => import('./pages/FaqPage'));
-const RegisterPage          = lazy(() => import('./pages/RegisterPage'));
-const LoginPage             = lazy(() => import('./pages/LoginPage'));
-const ForgotPasswordPage    = lazy(() => import('./pages/ForgotPasswordPage'));
-const VerifyOtpPage         = lazy(() => import('./pages/VerifyOtpPage'));
-const ResetPasswordPage     = lazy(() => import('./pages/ResetPasswordPage'));
-const AccountDeletedPage    = lazy(() => import('./pages/AccountDeletedPage'));
-const ProfileSetupPage      = lazy(() => import('./pages/ProfileSetupPage'));
-const EditProfilePage       = lazy(() => import('./pages/EditProfilePage'));
-const ExpectationsPage      = lazy(() => import('./pages/ExpectationsPage'));
-const DiscoverPage          = lazy(() => import('./pages/DiscoverPage'));
-const ProfileDetailPage     = lazy(() => import('./pages/ProfileDetailPage'));
-const LikesReceivedPage     = lazy(() => import('./pages/LikesReceivedPage'));
-const InterestsReceivedPage = lazy(() => import('./pages/InterestsReceivedPage'));
-const MatchesPage           = lazy(() => import('./pages/MatchesPage'));
-const PaymentPage           = lazy(() => import('./pages/PaymentPage'));
-const BiodataPage           = lazy(() => import('./pages/BiodataPage'));
-const AboutDeveloperPage    = lazy(() => import('./pages/AboutDeveloperPage'));
-const ContactUsPage         = lazy(() => import('./pages/ContactUsPage'));
+const HomePage              = lazyWithRetry(() => import('./pages/HomePage'));
+const FaqPage               = lazyWithRetry(() => import('./pages/FaqPage'));
+const RegisterPage          = lazyWithRetry(() => import('./pages/RegisterPage'));
+const LoginPage             = lazyWithRetry(() => import('./pages/LoginPage'));
+const ForgotPasswordPage    = lazyWithRetry(() => import('./pages/ForgotPasswordPage'));
+const VerifyOtpPage         = lazyWithRetry(() => import('./pages/VerifyOtpPage'));
+const ResetPasswordPage     = lazyWithRetry(() => import('./pages/ResetPasswordPage'));
+const AccountDeletedPage    = lazyWithRetry(() => import('./pages/AccountDeletedPage'));
+const ProfileSetupPage      = lazyWithRetry(() => import('./pages/ProfileSetupPage'));
+const EditProfilePage       = lazyWithRetry(() => import('./pages/EditProfilePage'));
+const ExpectationsPage      = lazyWithRetry(() => import('./pages/ExpectationsPage'));
+const DiscoverPage          = lazyWithRetry(() => import('./pages/DiscoverPage'));
+const ProfileDetailPage     = lazyWithRetry(() => import('./pages/ProfileDetailPage'));
+const LikesReceivedPage     = lazyWithRetry(() => import('./pages/LikesReceivedPage'));
+const InterestsReceivedPage = lazyWithRetry(() => import('./pages/InterestsReceivedPage'));
+const MatchesPage           = lazyWithRetry(() => import('./pages/MatchesPage'));
+const PaymentPage           = lazyWithRetry(() => import('./pages/PaymentPage'));
+const BiodataPage           = lazyWithRetry(() => import('./pages/BiodataPage'));
+const AboutDeveloperPage    = lazyWithRetry(() => import('./pages/AboutDeveloperPage'));
+const ContactUsPage         = lazyWithRetry(() => import('./pages/ContactUsPage'));
 
 // Legal pages
-const PrivacyPolicyPage      = lazy(() => import('./pages/legal/PrivacyPolicyPage'));
-const TermsConditionsPage    = lazy(() => import('./pages/legal/TermsConditionsPage'));
-const DisclaimerPage         = lazy(() => import('./pages/legal/DisclaimerPage'));
-const CancellationRefundPage = lazy(() => import('./pages/legal/CancellationRefundPage'));
-const ShippingPolicyPage     = lazy(() => import('./pages/legal/ShippingPolicyPage'));
+const PrivacyPolicyPage      = lazyWithRetry(() => import('./pages/legal/PrivacyPolicyPage'));
+const TermsConditionsPage    = lazyWithRetry(() => import('./pages/legal/TermsConditionsPage'));
+const DisclaimerPage         = lazyWithRetry(() => import('./pages/legal/DisclaimerPage'));
+const CancellationRefundPage = lazyWithRetry(() => import('./pages/legal/CancellationRefundPage'));
+const ShippingPolicyPage     = lazyWithRetry(() => import('./pages/legal/ShippingPolicyPage'));
 
 /** Marks non-indexable auth/utility routes as noindex. */
 const NoIndexRoute = ({ children }) => {

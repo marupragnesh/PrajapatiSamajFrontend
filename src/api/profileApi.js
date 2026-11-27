@@ -25,11 +25,18 @@ export const updateProfile = async (profileData) => {
   return response.data;
 };
 
-/** POST /api/profile/photos — upload a photo (multipart/form-data) */
-export const uploadPhoto = async (formData) => {
+/** POST /api/profile/photos — upload a photo (multipart/form-data) with optional progress callback */
+export const uploadPhoto = async (formData, onUploadProgress) => {
   logger.api('POST', '/api/profile/photos');
   const response = await axiosInstance.post('/api/profile/photos', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: onUploadProgress
+      ? (progressEvent) => {
+          if (!progressEvent.total) return;
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onUploadProgress(Math.min(100, Math.max(0, percent)));
+        }
+      : undefined,
   });
   logger.response('/api/profile/photos', response.data);
   return response.data;
