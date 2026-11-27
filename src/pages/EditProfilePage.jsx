@@ -18,6 +18,8 @@ import {
 import { requestDeleteAccountOtp } from '../api/accountApi';
 import useAuth from '../hooks/useAuth';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { getProfileCompletion } from '../utils/profileCompletion';
+import VerifiedBadge from '../components/common/VerifiedBadge';
 import logger from '../utils/logger';
 
 /**
@@ -283,19 +285,21 @@ const EditProfilePage = () => {
     }
   };
 
+  const completion = getProfileCompletion(profile, photos, expectations);
+
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark">
+    <div className="min-h-screen bg-background text-ink transition-colors duration-200">
       <Navbar />
 
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
 
         {/* Header Card */}
-        <div className="bg-white dark:bg-card-dark rounded-2xl shadow-sm p-6">
+        <div className="bg-card border border-border rounded-2xl shadow-sm p-6">
           <div className="flex items-center gap-6">
             <div
               onClick={handleAvatarClick}
               title="Click to upload or manage photos"
-              className="relative group cursor-pointer w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-primary/30 overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-800 flex items-center justify-center shadow-inner hover:ring-4 hover:ring-primary/40 transition"
+              className="relative group cursor-pointer w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-primary/30 overflow-hidden flex-shrink-0 bg-surface flex items-center justify-center shadow-inner hover:ring-4 hover:ring-primary/40 transition"
             >
               {profile?.primaryPhotoUrl ? (
                 <img
@@ -304,7 +308,7 @@ const EditProfilePage = () => {
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 />
               ) : (
-                <span className="text-4xl text-gray-400">👤</span>
+                <span className="text-4xl text-ink-muted">👤</span>
               )}
               {/* Overlay camera icon cue */}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-200 flex flex-col items-center justify-center text-white text-xs font-bold">
@@ -315,22 +319,52 @@ const EditProfilePage = () => {
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 truncate">
+                <h1 className="text-xl sm:text-2xl font-bold text-ink truncate">
                   {profile?.fullName || user?.fullName || 'User Profile'}
                 </h1>
+                <VerifiedBadge isVerified={profile?.isVerified} membershipTier={profile?.membershipTier} />
                 {(profile?.username || user?.username) && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-orange-300 text-xs font-bold border border-primary/20">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
                     @{profile?.username || user?.username}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">
+              <p className="text-sm text-ink-muted mt-1 truncate">
                 {user?.email}
               </p>
               {profile?.city && (
                 <p className="text-xs text-primary font-medium mt-1">📍 {profile.city}</p>
               )}
             </div>
+          </div>
+
+          {/* Profile Completion Bar (includes optional fields except alternateMobileNo) */}
+          <div className="mt-5 p-3.5 rounded-xl bg-surface/70 border border-border/80 space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="text-ink">Profile Completion</span>
+              <span className={completion.percentage === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-primary'}>
+                {completion.percentage}% Complete
+              </span>
+            </div>
+            <div className="w-full h-2 bg-border/60 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  completion.percentage === 100
+                    ? 'bg-emerald-500'
+                    : 'bg-gradient-to-r from-primary to-accent'
+                }`}
+                style={{ width: `${completion.percentage}%` }}
+              />
+            </div>
+            {completion.missingLabels.length > 0 ? (
+              <p className="text-[11px] text-ink-muted leading-relaxed">
+                Fill optional details to reach 100%: <span className="font-semibold text-ink">{completion.missingLabels.slice(0, 6).join(', ')}{completion.missingLabels.length > 6 ? ` +${completion.missingLabels.length - 6} more` : ''}</span>
+              </p>
+            ) : (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                All profile details completed (100%)!
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3 mt-6 pt-4 border-t border-border/60 dark:border-gray-700/60">

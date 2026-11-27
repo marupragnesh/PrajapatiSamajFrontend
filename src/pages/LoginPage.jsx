@@ -19,17 +19,19 @@ import LanguageToggle from '../components/common/LanguageToggle';
  */
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn, login } = useAuth();
+  const { isLoggedIn, hasProfile, markProfileCompleted, login } = useAuth();
   const { g } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
 
   useEffect(() => {
     logger.info('LoginPage loaded');
-    if (isLoggedIn) {
+    if (isLoggedIn && hasProfile === true) {
       navigate('/discover', { replace: true });
+    } else if (isLoggedIn && hasProfile === false) {
+      navigate('/profile/setup', { replace: true });
     }
-  }, [isLoggedIn, navigate]);
+  }, [isLoggedIn, hasProfile, navigate]);
 
   const handleLogin = async (email, password) => {
     setLoading(true);
@@ -41,10 +43,12 @@ const LoginPage = () => {
 
       try {
         await getMyProfile();
-        navigate('/discover');
+        markProfileCompleted(true);
+        navigate('/discover', { replace: true });
       } catch (profileError) {
         if (profileError.response?.status === 404) {
-          navigate('/profile/setup');
+          markProfileCompleted(false);
+          navigate('/profile/setup', { replace: true });
         } else {
           throw profileError;
         }
@@ -67,7 +71,7 @@ const LoginPage = () => {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md bg-card rounded-3xl shadow-xl p-6 sm:p-8 border border-border overflow-hidden transition-colors duration-200">
+      <div className="w-full max-w-md bg-card rounded-3xl shadow-xl p-6 sm:p-8 border border-border overflow-hidden transition-colors duration-200 animate-glide-in">
         <Link to="/" className="text-2xl font-bold mb-1 inline-flex items-center gap-2 hover:opacity-90 transition">
           <LogoIcon className="w-8 h-8" />
           <span className="font-serif font-extrabold tracking-wide text-primary dark:text-accent">

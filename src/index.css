@@ -4,17 +4,67 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Smooth scroll & global ease behavior */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Theme-driven base styles (Nude Light default, Midnight Dark via .dark class) */
 body {
   font-family: 'Inter', sans-serif;
   background-color: rgb(var(--color-bg));
   color: rgb(var(--color-ink));
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: hidden;
 }
 
-/* Editorial card surface utility */
+/* Silky entrance glide keyframes */
+@keyframes glideUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @layer utilities {
   .nude-card {
-    @apply bg-card border border-border shadow-sm rounded-2xl transition-colors duration-200;
+    @apply bg-card border border-border shadow-sm rounded-2xl transition-all duration-300;
+  }
+
+  .animate-glide-in {
+    animation: glideUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: softFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hover-glide {
+    @apply transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-primary/45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-glide-in,
+  .animate-fade-in {
+    animation: none !important;
   }
 }

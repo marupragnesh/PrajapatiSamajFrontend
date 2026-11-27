@@ -73,11 +73,14 @@ const NoIndexRoute = ({ children }) => {
   );
 };
 
-/** Redirects to /login if user is not authenticated; marks protected pages noindex. */
+/** Redirects to /login if unauthenticated; forces incomplete profiles to /profile/setup. */
 const ProtectedRoute = ({ children }) => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, hasProfile } = useAuth();
   const { pathname } = useLocation();
   if (!isLoggedIn) return <Navigate to="/login" replace />;
+  if (hasProfile === false && pathname !== '/profile/setup') {
+    return <Navigate to="/profile/setup" replace />;
+  }
   return (
     <>
       <Seo noindex path={pathname} />
@@ -165,11 +168,13 @@ const App = () => {
   );
 };
 
-/** Logged-in → /discover, logged-out → public HomePage */
+/** Logged-out → HomePage; logged-in incomplete → /profile/setup; complete → /discover */
 const RootRoute = () => {
-  const { isLoggedIn } = useAuth();
-  if (isLoggedIn) return <Navigate to="/discover" replace />;
-  return <HomePage />;
+  const { isLoggedIn, hasProfile } = useAuth();
+  if (!isLoggedIn) return <HomePage />;
+  if (hasProfile === null) return <PageLoader />;
+  if (hasProfile === false) return <Navigate to="/profile/setup" replace />;
+  return <Navigate to="/discover" replace />;
 };
 
 export default App;

@@ -1,55 +1,116 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProfileWizard from '../components/profile/ProfileWizard';
-import { createProfile } from '../api/profileApi';
+import Spinner from '../components/common/Spinner';
+import { createProfile, getMyProfile, updateProfile } from '../api/profileApi';
 import useAuth from '../hooks/useAuth';
 import logger from '../utils/logger';
 
 /**
- * ProfileSetupPage — Step-by-step 5-card wizard shown after registration or first-time login.
- * Replaces the old flat single-page form with an intuitive guided experience:
- * Card 1: Personal Details
- * Card 2: Birth, Age & Horoscope (strict 18+ check)
- * Card 3: Contact & Cascading Location (India -> State -> City)
- * Card 4: Education, Profession & Hobby Chips
- * Card 5: Mandatory Photo Upload & Auto-Generated Expectations
+ * ProfileSetupPage — Step-by-step 5-card wizard shown after registration or incomplete Google login.
+ * Automatically redirects to /discover if profile + photo are already complete,
+ * and falls back from POST /api/profile to PUT /api/profile if a partial profile exists.
  */
 const ProfileSetupPage = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, markProfileCompleted } = useAuth();
+  const [checking, setChecking] = useState(true);
+  const [existingProfile, setExistingProfile] = useState(null);
+  const isUpdateModeRef = useRef(false);
 
   useEffect(() => {
-    logger.info('ProfileSetupPage loaded with 5-Card Wizard');
-  }, []);
+    logger.info('ProfileSetupPage loaded — verifying profile status');
+    let active = true;
 
-  /** Called by ProfileWizard to persist profile before uploading photos */
-  const handleCreateProfile = async (profileData) => {
-    logger.api('POST', '/api/profile', profileData);
-    const data = await createProfile(profileData);
-    logger.response('/api/profile', data);
-    return data;
+    const checkExisting = async () => {
+      try {
+        const profile = await getMyProfile();
+        if (!active) return;
+
+        const hasPhotos = Boolean(
+          profile?.primaryPhotoUrl || (Array.isArray(profile?.photos) && profile.photos.length > 0)
+        );
+        if (hasPhotos) {
+          // Registration already completed — move user straight to Discover
+          markProfileCompleted(true);
+          navigate('/discover', { replace: true });
+          return;
+        }
+
+        // Partial profile exists without photos (e.g. retry after failed upload)
+        isUpdateModeRef.current = true;
+        setExistingProfile(profile);
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          isUpdateModeRef.current = false;
+        }
+      } finally {
+        if (active) setChecking(false);
+      }
+    };
+
+    checkExisting();
+    return () => {
+      active = false;
+    };
+  }, [markProfileCompleted, navigate]);
+
+  /** Creates profile on first attempt, or updates cleanly if profile already exists */
+  const handleSaveProfile = async (profileData) => {
+    if (isUpdateModeRef.current) {
+      logger.api('PUT', '/api/profile', profileData);
+      const updated = await updateProfile(profileData);
+      logger.response('/api/profile', updated);
+      return updated;
+    }
+
+    try {
+      logger.api('POST', '/api/profile', profileData);
+      const created = await createProfile(profileData);
+      isUpdateModeRef.current = true;
+      logger.response('/api/profile', created);
+      return created;
+    } catch (err) {
+      const msg = err?.response?.data?.message || '';
+      if (err?.response?.status === 400 && msg.toLowerCase().includes('already exists')) {
+        logger.info('Profile already exists — switching automatically to PUT /api/profile update');
+        isUpdateModeRef.current = true;
+        const updated = await updateProfile(profileData);
+        return updated;
+      }
+      throw err;
+    }
   };
 
   /** Called by ProfileWizard only after photos and expectations finish */
   const handleWizardComplete = () => {
     logger.info('Profile, photos & expectations created — redirecting to /discover');
-    navigate('/discover');
+    markProfileCompleted(true);
+    navigate('/discover', { replace: true });
   };
 
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner size="lg" color="primary" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark px-4 py-8 sm:py-12 flex flex-col justify-center">
+    <div className="min-h-screen bg-background text-ink px-4 py-8 sm:py-12 flex flex-col justify-center transition-colors duration-200">
       <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
-        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight">
+        <h1 className="text-3xl font-serif font-extrabold text-ink tracking-tight">
           Create Your Matrimonial Profile
         </h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+        <p className="text-sm text-ink-muted mt-2">
           Fill in your details across 5 quick steps to find your ideal life partner in Prajapati Samaj.
         </p>
       </div>
 
       <ProfileWizard
-        initialData={user || {}}
-        onCreateProfile={handleCreateProfile}
+        initialData={existingProfile || user || {}}
+        onCreateProfile={handleSaveProfile}
         onComplete={handleWizardComplete}
       />
     </div>

@@ -77,12 +77,12 @@ const DiscoverPage = () => {
     biodataUnlocked: false,
   });
 
-  // ── View Mode state (Grid / List) ──
+  // ── View Mode state (List default / Grid) ──
   const [viewMode, setViewMode] = useState(() => {
     try {
-      return localStorage.getItem('prajapati_profile_view_mode') || 'grid';
+      return localStorage.getItem('prajapati_profile_view_mode') || 'list';
     } catch {
-      return 'grid';
+      return 'list';
     }
   });
 
@@ -295,10 +295,10 @@ const DiscoverPage = () => {
   const isFreeTier = paymentStatus.membershipTier === 'FREE';
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark">
+    <div className="min-h-screen bg-background text-ink transition-colors duration-200 flex flex-col">
       <Navbar />
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
 
         {/* ── Community Live Growth Stats Banner (Hidden as requested) ── */}
         {/*
@@ -332,7 +332,7 @@ const DiscoverPage = () => {
         */}
 
         {/* ── Search Bar, View Mode Toggle & Filter Button ── */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 mb-6">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 mb-6 animate-glide-in">
           <div ref={searchContainerRef} className="relative flex-1 min-w-[220px]">
             <div className="relative">
               <span className="absolute inset-y-0 left-3 flex items-center text-ink-muted pointer-events-none">
@@ -392,15 +392,15 @@ const DiscoverPage = () => {
           </div>
 
           {/* View Mode Toggle (Grid Section 1 vs List Section 2) */}
-          <div className="flex items-center bg-white dark:bg-card-dark rounded-xl p-1 border border-border shrink-0 shadow-sm">
+          <div className="flex items-center bg-card rounded-xl p-1 border border-border shrink-0 shadow-sm">
             <button
               type="button"
               onClick={() => handleViewModeChange('grid')}
               title="Grid View (Section 1)"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-primary text-white shadow-sm'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-primary'
+                  : 'text-ink-muted hover:text-primary hover:bg-surface'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -410,10 +410,10 @@ const DiscoverPage = () => {
               type="button"
               onClick={() => handleViewModeChange('list')}
               title="List View (Section 2)"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                 viewMode === 'list'
                   ? 'bg-primary text-white shadow-sm'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-primary'
+                  : 'text-ink-muted hover:text-primary hover:bg-surface'
               }`}
             >
               <List className="w-3.5 h-3.5" />

@@ -24,6 +24,8 @@ import { getProfileById } from '../api/profileApi';
 import { likeProfile } from '../api/likeApi';
 import { sendInterest, cancelInterest } from '../api/interestApi';
 import { resolveImageUrl } from '../utils/imageHelper';
+import { getProfileCompletion } from '../utils/profileCompletion';
+import VerifiedBadge from '../components/common/VerifiedBadge';
 import logger from '../utils/logger';
 
 /** Human-readable labels for enum values */
@@ -198,11 +200,21 @@ const ProfileDetailPage = () => {
                   <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                     {profile.fullName}, {profile.age}
                   </h1>
+                  <VerifiedBadge isVerified={profile.isVerified} membershipTier={profile.membershipTier} />
                   {profile.username && (
                     <span className="px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-orange-300 text-xs font-bold tracking-wide border border-primary/20">
                       @{profile.username}
                     </span>
                   )}
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                      getProfileCompletion(profile).percentage === 100
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                        : 'bg-surface text-ink-muted border-border'
+                    }`}
+                  >
+                    {getProfileCompletion(profile).percentage}% Profile Complete
+                  </span>
                   {profile.lastActiveText && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                       <span className={`w-1.5 h-1.5 rounded-full ${profile.lastActiveText.includes('today') ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />

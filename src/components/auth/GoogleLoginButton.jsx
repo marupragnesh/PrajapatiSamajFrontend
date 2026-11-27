@@ -19,7 +19,7 @@ import Spinner from '../common/Spinner';
  */
 const GoogleLoginButton = ({ mode = 'login', onError }) => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, markProfileCompleted } = useAuth();
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const [loading, setLoading] = useState(false);
@@ -58,13 +58,14 @@ const GoogleLoginButton = ({ mode = 'login', onError }) => {
       // Check whether user already has an active profile
       try {
         await getMyProfile();
-        navigate('/discover');
+        markProfileCompleted(true);
+        navigate('/discover', { replace: true });
       } catch (profileError) {
         if (profileError.response?.status === 404) {
-          navigate('/profile/setup');
+          markProfileCompleted(false);
+          navigate('/profile/setup', { replace: true });
         } else {
-          // If profile fetch fails with any other error, redirect to discover as fallback
-          navigate('/discover');
+          navigate('/discover', { replace: true });
         }
       }
     } catch (error) {
@@ -75,7 +76,7 @@ const GoogleLoginButton = ({ mode = 'login', onError }) => {
     } finally {
       setLoading(false);
     }
-  }, [login, mode, navigate, onError]);
+  }, [login, markProfileCompleted, mode, navigate, onError]);
 
   // Listen for dark/light mode class changes on <html>
   useEffect(() => {

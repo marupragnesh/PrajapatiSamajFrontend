@@ -44,7 +44,7 @@ const getInitialRegistrationState = () => {
  */
 const RegisterPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { isLoggedIn, hasProfile, login } = useAuth();
   const { g } = useLanguage();
 
   const [initial] = useState(() => getInitialRegistrationState());
@@ -58,7 +58,14 @@ const RegisterPage = () => {
   const [serverError, setServerError]   = useState('');
   const [cooldown, setCooldown]         = useState(initial.cooldown);
 
-  useEffect(() => { logger.info('RegisterPage loaded'); }, []);
+  useEffect(() => {
+    logger.info('RegisterPage loaded');
+    if (isLoggedIn && hasProfile === true) {
+      navigate('/discover', { replace: true });
+    } else if (isLoggedIn && hasProfile === false) {
+      navigate('/profile/setup', { replace: true });
+    }
+  }, [isLoggedIn, hasProfile, navigate]);
 
   // Cooldown countdown timer (120s down to 0)
   useEffect(() => {
@@ -180,7 +187,7 @@ const RegisterPage = () => {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md bg-card rounded-3xl shadow-xl p-6 sm:p-8 border border-border overflow-hidden transition-colors duration-200">
+      <div className="w-full max-w-md bg-card rounded-3xl shadow-xl p-6 sm:p-8 border border-border overflow-hidden transition-colors duration-200 animate-glide-in">
         <Link to="/" className="text-2xl font-bold mb-1 inline-flex items-center gap-2 hover:opacity-90 transition">
           <LogoIcon className="w-8 h-8" />
           <span className="font-serif font-extrabold tracking-wide text-primary dark:text-accent">PrajapatiSamaj</span>
