@@ -78,9 +78,11 @@ const DiscoverPage = () => {
   });
 
   // ── View Mode state (List default / Grid) ──
+  const VIEW_MODE_KEY = 'prajapati_discover_view_v2';
   const [viewMode, setViewMode] = useState(() => {
     try {
-      return localStorage.getItem('prajapati_profile_view_mode') || 'list';
+      localStorage.removeItem('prajapati_profile_view_mode');
+      return localStorage.getItem(VIEW_MODE_KEY) || 'list';
     } catch {
       return 'list';
     }
@@ -89,7 +91,7 @@ const DiscoverPage = () => {
   const handleViewModeChange = (mode) => {
     setViewMode(mode);
     try {
-      localStorage.setItem('prajapati_profile_view_mode', mode);
+      localStorage.setItem(VIEW_MODE_KEY, mode);
     } catch (e) {
       logger.error('Failed to save view mode to localStorage', e);
     }
@@ -391,25 +393,12 @@ const DiscoverPage = () => {
             )}
           </div>
 
-          {/* View Mode Toggle (Grid Section 1 vs List Section 2) */}
+          {/* View Mode Toggle (List default vs Grid) */}
           <div className="flex items-center bg-card rounded-xl p-1 border border-border shrink-0 shadow-sm">
             <button
               type="button"
-              onClick={() => handleViewModeChange('grid')}
-              title="Grid View (Section 1)"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-ink-muted hover:text-primary hover:bg-surface'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Grid</span>
-            </button>
-            <button
-              type="button"
               onClick={() => handleViewModeChange('list')}
-              title="List View (Section 2)"
+              title="List View (Default)"
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                 viewMode === 'list'
                   ? 'bg-primary text-white shadow-sm'
@@ -418,6 +407,19 @@ const DiscoverPage = () => {
             >
               <List className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              title="Grid View"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-ink-muted hover:text-primary hover:bg-surface'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Grid</span>
             </button>
           </div>
 
