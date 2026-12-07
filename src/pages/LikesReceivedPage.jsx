@@ -108,7 +108,7 @@ const LikerCard = ({ liker, onClick }) => {
       onClick={() => onClick(profileId)}
       className="cursor-pointer rounded-2xl border border-border bg-white dark:bg-card-dark overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full relative"
     >
-      <div className="h-48 bg-gray-100 dark:bg-gray-800 overflow-hidden relative">
+      <div className="h-56 bg-surface overflow-hidden relative flex items-center justify-center">
         {isVip && (
           <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-white shadow-md flex items-center gap-1 z-10 border border-amber-200">
             <Crown className="w-3.5 h-3.5 fill-white" />
@@ -119,7 +119,7 @@ const LikerCard = ({ liker, onClick }) => {
           <img
             src={resolveImageUrl(primaryPhotoUrl)}
             alt={fullName}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">

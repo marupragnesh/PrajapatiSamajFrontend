@@ -22,10 +22,10 @@ import toast from 'react-hot-toast';
  *   - Exports high-quality cropped JPEG Blobs for each adjusted photo
  */
 const ASPECT_RATIOS = [
+  { id: 'ORIGINAL', label: 'Original', ratio: null, isRecommended: true, tag: '⭐ Full Photo' },
   { id: '4:5', label: '4:5 Portrait', ratio: 4 / 5 },
   { id: '1:1', label: '1:1 Square', ratio: 1 / 1 },
-  { id: '16:9', label: '16:9 Wide', ratio: 16 / 9, isRecommended: true, tag: '⭐ Best View' },
-  { id: 'ORIGINAL', label: 'Original', ratio: null },
+  { id: '16:9', label: '16:9 Wide', ratio: 16 / 9 },
 ];
 
 const ImageAdjustModal = ({ files = [], onClose, onConfirm, uploading = false }) => {
@@ -70,7 +70,7 @@ const ImageAdjustModal = ({ files = [], onClose, onConfirm, uploading = false })
         rotation: 0, // 0, 90, 180, 270
         panX: 0,
         panY: 0,
-        aspectRatioId: '16:9', // 16:9 Wide (Best View) by default
+        aspectRatioId: 'ORIGINAL', // Full uncropped original photo by default
       };
       initialSavedMap[index] = false;
     });
@@ -100,7 +100,7 @@ const ImageAdjustModal = ({ files = [], onClose, onConfirm, uploading = false })
     rotation: 0,
     panX: 0,
     panY: 0,
-    aspectRatioId: '16:9',
+    aspectRatioId: 'ORIGINAL',
   };
 
   const updateCurrentAdj = useCallback(
@@ -111,7 +111,7 @@ const ImageAdjustModal = ({ files = [], onClose, onConfirm, uploading = false })
           rotation: 0,
           panX: 0,
           panY: 0,
-          aspectRatioId: '16:9',
+          aspectRatioId: 'ORIGINAL',
         };
         const updated = typeof updater === 'function' ? updater(current) : { ...current, ...updater };
         return { ...prev, [currentIndex]: updated };
@@ -301,7 +301,7 @@ const ImageAdjustModal = ({ files = [], onClose, onConfirm, uploading = false })
       rotation: 0,
       panX: 0,
       panY: 0,
-      aspectRatioId: '16:9',
+      aspectRatioId: 'ORIGINAL',
     });
   };
 

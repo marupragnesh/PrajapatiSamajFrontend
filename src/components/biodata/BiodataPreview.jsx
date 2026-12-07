@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import BiodataTemplates from './BiodataTemplates';
 
 /**
@@ -98,53 +100,87 @@ const BiodataPreview = ({ profile, isUnlocked, onPayNow, userEmail }) => {
     };
   }, []);
 
-  // Download Action for Premium users / Direct Checkout trigger for unpaid users
-  const handleDownload = () => {
+  // Direct A4 PDF download on any mobile or desktop browser (no popup/print dialog)
+  const handleDownload = async () => {
     if (!isUnlocked) {
       if (onPayNow) onPayNow();
       return;
     }
 
+    const templateNode = templateRef.current;
+    if (!templateNode) {
+      toast.error('Biodata template is not ready yet.');
+      return;
+    }
+
     setIsExporting(true);
-    toast.loading('Preparing single-page Biodata PDF...', { id: 'export-biodata' });
+    toast.loading('Downloading A4 Biodata PDF...', { id: 'export-biodata' });
 
-    setTimeout(() => {
-      try {
-        const templateNode = templateRef.current;
-        if (!templateNode) throw new Error('Template element unavailable.');
+    let exportHost = null;
+    try {
+      // Render an unscaled 794x1123 clone off-screen so CSS scale() never shrinks the PDF
+      exportHost = document.createElement('div');
+      exportHost.style.position = 'fixed';
+      exportHost.style.left = '-10000px';
+      exportHost.style.top = '0';
+      exportHost.style.width = '794px';
+      exportHost.style.height = '1123px';
+      exportHost.style.overflow = 'hidden';
+      exportHost.style.background = '#ffffff';
+      exportHost.style.zIndex = '-1';
 
-        const printWindow = window.open('', '_blank');
-        printWindow.document.write(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <title>${profile?.fullName || 'Marriage_Biodata'} - Marriage Biodata</title>
-              <script src="https://cdn.tailwindcss.com"></script>
-              <style>
-                @page { size: 210mm 297mm; margin: 0; }
-                html, body { margin: 0; padding: 0; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; width: 210mm; height: 297mm; overflow: hidden; }
-                #biodata-template-canvas { width: 210mm !important; height: 297mm !important; max-height: 297mm !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 auto; box-sizing: border-box; }
-              </style>
-            </head>
-            <body>
-              ${templateNode.outerHTML}
-              <script>
-                setTimeout(() => {
-                  window.print();
-                  window.close();
-                }, 800);
-              </script>
-            </body>
-          </html>
-        `);
-        printWindow.document.close();
-        toast.success('Biodata ready for download!', { id: 'export-biodata' });
-      } catch (err) {
-        toast.error('Failed to generate export. Please try again.', { id: 'export-biodata' });
-      } finally {
-        setIsExporting(false);
+      const clone = templateNode.cloneNode(true);
+      clone.style.transform = 'none';
+      clone.style.margin = '0';
+      exportHost.appendChild(clone);
+      document.body.appendChild(exportHost);
+
+      // Ensure cross-origin images (Cloudinary DP) are decoded before capture
+      const imgs = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(
+        imgs.map((img) => {
+          img.setAttribute('crossorigin', 'anonymous');
+          if (img.complete) return Promise.resolve();
+          return new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          });
+        })
+      );
+
+      const canvas = await html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        width: 794,
+        height: 1123,
+        windowWidth: 794,
+        windowHeight: 1123,
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
+      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+
+      const safeName = (profile?.fullName || 'Marriage_Biodata')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      pdf.save(`${safeName || 'Marriage'}_Biodata.pdf`);
+
+      toast.success('Biodata PDF downloaded!', { id: 'export-biodata' });
+    } catch (err) {
+      toast.error('Failed to download PDF. Please try again.', { id: 'export-biodata' });
+    } finally {
+      if (exportHost && exportHost.parentNode) {
+        exportHost.parentNode.removeChild(exportHost);
       }
-    }, 500);
+      setIsExporting(false);
+    }
   };
 
   const themes = [
@@ -155,6 +191,7 @@ const BiodataPreview = ({ profile, isUnlocked, onPayNow, userEmail }) => {
     { id: 'emerald', label: '🌿 Vedic Gold' },
     { id: 'ruby', label: '👑 Royal Ruby' },
     { id: 'sapphire', label: '💠 Royal Sapphire' },
+    { id: 'blossom', label: '🌹 Ivory Blossom' },
   ];
 
   return (

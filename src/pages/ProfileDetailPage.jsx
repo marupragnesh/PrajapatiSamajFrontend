@@ -401,6 +401,16 @@ const ProfileDetailPage = () => {
                 <DetailRow label="Father's Occupation" value={profile.fatherOccupation || 'Not specified'} />
                 <DetailRow label="Mother's Name" value={profile.motherName || 'Not specified'} />
                 <DetailRow label="Mother's Occupation" value={profile.motherOccupation || 'Not specified'} />
+                {Array.isArray(profile.siblings) && profile.siblings.length > 0 && (
+                  <div className="col-span-2 pt-2 border-t border-border/40">
+                    <DetailRow
+                      label="Siblings"
+                      value={profile.siblings
+                        .map((s) => `${s.relation || 'Sibling'}: ${s.name}${s.age ? ` (${s.age} yrs)` : ''}`)
+                        .join(' · ')}
+                    />
+                  </div>
+                )}
               </div>
             </Section>
 

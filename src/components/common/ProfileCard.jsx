@@ -38,14 +38,14 @@ const ProfileCard = ({ profile }) => {
       onClick={handleClick}
       className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-sm hover-glide flex flex-col h-full animate-glide-in"
     >
-      {/* Profile photo with hover zoom & bottom gradient overlay */}
-      <div className="relative h-52 sm:h-56 bg-surface overflow-hidden">
+      {/* Profile photo — object-contain preserves full uploaded framing/face */}
+      <div className="relative h-56 sm:h-64 bg-surface overflow-hidden flex items-center justify-center">
         {primaryPhotoUrl ? (
           <img
             src={resolveImageUrl(primaryPhotoUrl)}
             alt={fullName}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-ink-muted">

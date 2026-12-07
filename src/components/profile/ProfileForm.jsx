@@ -157,6 +157,7 @@ const ProfileForm = ({
     motherOccupation:  initialData.motherOccupation  || '',
     description:       initialData.description       || '',
     motherTongue:      initialData.motherTongue      || 'Gujarati',
+    siblings:          Array.isArray(initialData.siblings) ? initialData.siblings.slice(0, 4) : [],
     hobbies:           initialData.hobbies           || 'Watching Movies, Listening to Music',
     managedBy:         initialData.managedBy         || 'Self',
   });
@@ -333,6 +334,15 @@ const ProfileForm = ({
       fatherOccupation:  formatOptionalText(form.fatherOccupation),
       motherName:        capitalizeWords(form.motherName),
       motherOccupation:  formatOptionalText(form.motherOccupation),
+      motherTongue:      capitalizeWords(form.motherTongue) || 'Gujarati',
+      siblings:          (form.siblings || [])
+        .filter((s) => s.name && s.name.trim())
+        .slice(0, 4)
+        .map((s) => ({
+          relation: s.relation || 'Brother',
+          name: capitalizeWords(s.name),
+          age: s.age ? Number(s.age) : null,
+        })),
       description:       formatOptionalText(form.description, capitalizeSentence),
       height:            form.height   || null,
       income:            form.income   || null,
@@ -466,11 +476,20 @@ const ProfileForm = ({
         </Field>
 
         <Field label={lang === 'gu' ? 'માતૃભાષા (Mother Tongue)' : 'Mother Tongue'}>
-          <select name="motherTongue" value={form.motherTongue || 'Gujarati'} onChange={handleChange} className={inputClass}>
+          <input
+            type="text"
+            name="motherTongue"
+            list="edit-mother-tongue-list"
+            value={form.motherTongue || ''}
+            onChange={handleChange}
+            placeholder={lang === 'gu' ? 'દા.ત. Gujarati, Hindi' : 'e.g. Gujarati, Hindi'}
+            className={inputClass}
+          />
+          <datalist id="edit-mother-tongue-list">
             {INDIAN_MOTHER_TONGUES.map((l) => (
-              <option key={l} value={l}>{l}</option>
+              <option key={l} value={l} />
             ))}
-          </select>
+          </datalist>
         </Field>
       </AccordionSection>
 
@@ -760,6 +779,95 @@ const ProfileForm = ({
             <input name="motherOccupation" value={form.motherOccupation} onChange={handleChange}
               placeholder="Homemaker / Teacher" className={inputClass} />
           </Field>
+        </div>
+
+        {/* Siblings Dropdown (0 to 4) */}
+        <div className="space-y-3 pt-2 border-t border-border/50">
+          <Field label={lang === 'gu' ? 'ભાઈ / બહેન (Siblings · Max 4)' : 'Siblings (Optional · Max 4)'}>
+            <select
+              value={(form.siblings || []).length}
+              onChange={(e) => {
+                const count = Math.min(4, Math.max(0, Number(e.target.value) || 0));
+                const next = Array.from({ length: count }, (_, idx) => (
+                  (form.siblings || [])[idx] || { relation: 'Brother', name: '', age: '' }
+                ));
+                setForm((prev) => ({ ...prev, siblings: next }));
+              }}
+              className={inputClass}
+            >
+              <option value={0}>0 (No Siblings)</option>
+              <option value={1}>1 Sibling</option>
+              <option value={2}>2 Siblings</option>
+              <option value={3}>3 Siblings</option>
+              <option value={4}>4 Siblings</option>
+            </select>
+          </Field>
+
+          {(form.siblings || []).length > 0 && (
+            <div className="space-y-2.5">
+              {form.siblings.map((sib, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl border border-border/70 bg-surface/50"
+                >
+                  <div className="sm:col-span-3">
+                    <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                      Sibling {idx + 1}
+                    </label>
+                    <select
+                      value={sib.relation || 'Brother'}
+                      onChange={(e) => {
+                        const updated = form.siblings.map((item, i) =>
+                          i === idx ? { ...item, relation: e.target.value } : item
+                        );
+                        setForm((prev) => ({ ...prev, siblings: updated }));
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="Brother">Brother</option>
+                      <option value="Sister">Sister</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-6">
+                    <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Rahul Prajapati"
+                      value={sib.name || ''}
+                      onChange={(e) => {
+                        const updated = form.siblings.map((item, i) =>
+                          i === idx ? { ...item, name: e.target.value } : item
+                        );
+                        setForm((prev) => ({ ...prev, siblings: updated }));
+                      }}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                      Age
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={99}
+                      placeholder="Age"
+                      value={sib.age ?? ''}
+                      onChange={(e) => {
+                        const updated = form.siblings.map((item, i) =>
+                          i === idx ? { ...item, age: e.target.value } : item
+                        );
+                        setForm((prev) => ({ ...prev, siblings: updated }));
+                      }}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </AccordionSection>
 

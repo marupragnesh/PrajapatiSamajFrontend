@@ -127,6 +127,7 @@ const DiscoverPage = () => {
   const [showDropdown, setShowDropdown]   = useState(false);
   const searchDebounceRef                 = useRef(null);
   const searchContainerRef                = useRef(null);
+  const discoverSeedRef                   = useRef(Math.floor(Math.random() * 9000) + 1000);
 
   const PAGE_SIZE = 10;
 
@@ -170,8 +171,8 @@ const DiscoverPage = () => {
     if (isInitial) setLoading(true);
     else setLoadingMore(true);
     try {
-      logger.api('GET', '/api/discover', { page: pageToLoad, size: PAGE_SIZE, ...currentFilters });
-      const data = await discoverProfiles(pageToLoad, PAGE_SIZE, currentFilters);
+      logger.api('GET', '/api/discover', { page: pageToLoad, size: PAGE_SIZE, seed: discoverSeedRef.current, ...currentFilters });
+      const data = await discoverProfiles(pageToLoad, PAGE_SIZE, currentFilters, discoverSeedRef.current);
       logger.response('/api/discover', { count: data.length, page: pageToLoad });
 
       if (data.length === 0) {
@@ -197,7 +198,20 @@ const DiscoverPage = () => {
       }
     } catch (error) {
       logger.error('Discover failed', error);
-      toast.error('Could not load profiles. Please try again.');
+      const errMsg = error?.response?.data?.message;
+      // If stale saved filters fail Level 2/3 check on initial load, clear them and load unfiltered
+      if (error?.response?.status === 400 && isInitial && Object.values(currentFilters || {}).some(Boolean)) {
+        try {
+          localStorage.removeItem('prajapati_discover_filters');
+        } catch {}
+        setFilters(DEFAULT_FILTERS);
+        const fallback = await discoverProfiles(0, PAGE_SIZE, DEFAULT_FILTERS, discoverSeedRef.current).catch(() => []);
+        setProfiles(fallback);
+        setPage(fallback.length > 0 ? 1 : 0);
+        setHasMore(fallback.length === PAGE_SIZE);
+      } else {
+        toast.error(errMsg || 'Could not load profiles. Please try again.');
+      }
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -488,6 +502,42 @@ const DiscoverPage = () => {
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary dark:text-primary-light">
                 Surname: {filters.surname}
                 <button onClick={() => handleFilterChange({ ...filters, surname: '' })} className="hover:text-red-500 ml-1">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
+            {(filters.minHeight || filters.maxHeight) && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary dark:text-primary-light">
+                Height: {filters.minHeight || 'Any'} - {filters.maxHeight || 'Any'}
+                <button onClick={() => handleFilterChange({ ...filters, minHeight: '', maxHeight: '' })} className="hover:text-red-500 ml-1">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
+            {filters.state && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary dark:text-primary-light">
+                State: {filters.state}
+                <button onClick={() => handleFilterChange({ ...filters, state: '', city: '' })} className="hover:text-red-500 ml-1">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
+            {filters.city && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary dark:text-primary-light">
+                City: {filters.city}
+                <button onClick={() => handleFilterChange({ ...filters, city: '' })} className="hover:text-red-500 ml-1">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
+            {filters.motherTongue && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary dark:text-primary-light">
+                Mother Tongue: {filters.motherTongue}
+                <button onClick={() => handleFilterChange({ ...filters, motherTongue: '' })} className="hover:text-red-500 ml-1">
                   <X className="w-3 h-3" />
                 </button>
               </span>

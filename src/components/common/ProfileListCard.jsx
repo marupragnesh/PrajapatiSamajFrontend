@@ -49,14 +49,14 @@ const ProfileListCard = ({ profile }) => {
       onClick={handleClick}
       className="group cursor-pointer w-full rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-sm hover-glide animate-glide-in flex flex-col sm:flex-row items-stretch sm:items-center gap-4"
     >
-      {/* Photo Column */}
-      <div className="relative w-full sm:w-36 md:w-44 h-48 sm:h-36 rounded-xl bg-surface overflow-hidden shrink-0">
+      {/* Photo Column — object-contain preserves full uploaded framing/face */}
+      <div className="relative w-full sm:w-40 md:w-44 h-56 sm:h-40 rounded-xl bg-surface overflow-hidden shrink-0 flex items-center justify-center">
         {primaryPhotoUrl ? (
           <img
             src={resolveImageUrl(primaryPhotoUrl)}
             alt={fullName}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-ink-muted">

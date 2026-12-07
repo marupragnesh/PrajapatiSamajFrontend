@@ -99,6 +99,7 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
     fatherOccupation: initialData.fatherOccupation || '',
     motherName: initialData.motherName || '',
     motherOccupation: initialData.motherOccupation || '',
+    siblings: Array.isArray(initialData.siblings) ? initialData.siblings.slice(0, 4) : [],
 
     // Step 2: Birth & Horoscope
     dateOfBirth: initialData.dateOfBirth || '',
@@ -361,12 +362,20 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
         surname: capitalizeWords(formData.surname),
         gender: formData.gender,
         maritalStatus: formData.maritalStatus,
-        motherTongue: formData.motherTongue,
+        motherTongue: capitalizeWords(formData.motherTongue) || 'Gujarati',
         managedBy: formData.managedBy,
         fatherName: capitalizeWords(formData.fatherName),
         fatherOccupation: formatOptionalText(formData.fatherOccupation),
         motherName: capitalizeWords(formData.motherName),
         motherOccupation: formatOptionalText(formData.motherOccupation),
+        siblings: (formData.siblings || [])
+          .filter((s) => s.name && s.name.trim())
+          .slice(0, 4)
+          .map((s) => ({
+            relation: s.relation || 'Brother',
+            name: capitalizeWords(s.name),
+            age: s.age ? Number(s.age) : null,
+          })),
         dateOfBirth: formData.dateOfBirth,
         age: computedAge || formData.age,
         birthTime: formData.birthTime.trim(),
@@ -614,17 +623,19 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
                   Mother Tongue (માતૃભાષા) <span className="text-rose-500">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="wizard-mother-tongue-list"
                   value={formData.motherTongue}
                   onChange={(e) => handleChange('motherTongue', e.target.value)}
+                  placeholder="e.g. Gujarati, Hindi, Marathi..."
                   className="w-full px-4 py-3 rounded-xl border border-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 text-sm"
-                >
+                />
+                <datalist id="wizard-mother-tongue-list">
                   {INDIAN_MOTHER_TONGUES.map((lang) => (
-                    <option key={lang} value={lang}>
-                      {lang}
-                    </option>
+                    <option key={lang} value={lang} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div>
@@ -702,6 +713,98 @@ const ProfileWizard = ({ initialData = {}, onCreateProfile, onComplete, onCancel
                   className="w-full px-4 py-3 rounded-xl border border-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 text-sm"
                 />
               </div>
+            </div>
+
+            {/* Siblings Dropdown (0 to 4) with dynamic Relation, Name & Age rows */}
+            <div className="space-y-3 pt-2 border-t border-border/50">
+              <div className="max-w-xs">
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                  Siblings (Optional · Max 4)
+                </label>
+                <select
+                  value={formData.siblings.length}
+                  onChange={(e) => {
+                    const count = Math.min(4, Math.max(0, Number(e.target.value) || 0));
+                    const next = Array.from({ length: count }, (_, idx) => (
+                      formData.siblings[idx] || { relation: 'Brother', name: '', age: '' }
+                    ));
+                    handleChange('siblings', next);
+                  }}
+                  className="w-full px-4 py-3 rounded-xl border border-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 text-sm"
+                >
+                  <option value={0}>0 (No Siblings / Skip)</option>
+                  <option value={1}>1 Sibling</option>
+                  <option value={2}>2 Siblings</option>
+                  <option value={3}>3 Siblings</option>
+                  <option value={4}>4 Siblings</option>
+                </select>
+              </div>
+
+              {formData.siblings.length > 0 && (
+                <div className="space-y-2.5">
+                  {formData.siblings.map((sib, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl border border-border/70 bg-surface/50"
+                    >
+                      <div className="sm:col-span-3">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          Sibling {idx + 1}
+                        </label>
+                        <select
+                          value={sib.relation || 'Brother'}
+                          onChange={(e) => {
+                            const updated = formData.siblings.map((item, i) =>
+                              i === idx ? { ...item, relation: e.target.value } : item
+                            );
+                            handleChange('siblings', updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-border dark:border-gray-700 bg-card text-ink text-sm"
+                        >
+                          <option value="Brother">Brother</option>
+                          <option value="Sister">Sister</option>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-6">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          Full Name
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Rahul Prajapati"
+                          value={sib.name || ''}
+                          onChange={(e) => {
+                            const updated = formData.siblings.map((item, i) =>
+                              i === idx ? { ...item, name: e.target.value } : item
+                            );
+                            handleChange('siblings', updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-border dark:border-gray-700 bg-card text-ink text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          Age
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={99}
+                          placeholder="Age"
+                          value={sib.age ?? ''}
+                          onChange={(e) => {
+                            const updated = formData.siblings.map((item, i) =>
+                              i === idx ? { ...item, age: e.target.value } : item
+                            );
+                            handleChange('siblings', updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-border dark:border-gray-700 bg-card text-ink text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

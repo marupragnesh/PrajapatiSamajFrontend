@@ -114,12 +114,12 @@ const MatchCard = ({ match, onViewProfile }) => {
       onClick={() => onViewProfile(profileId)}
       className="cursor-pointer rounded-2xl border border-primary/30 bg-white dark:bg-card-dark overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full"
     >
-      <div className="h-48 bg-gray-100 dark:bg-gray-800 overflow-hidden relative">
+      <div className="h-56 bg-surface overflow-hidden relative flex items-center justify-center">
         {primaryPhotoUrl ? (
           <img
             src={resolveImageUrl(primaryPhotoUrl)}
             alt={fullName}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">

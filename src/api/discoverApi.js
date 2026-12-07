@@ -1,17 +1,21 @@
 import axiosInstance from './axiosInstance';
 import logger from '../utils/logger';
 
-/** GET /api/discover?page=&size=&minAge=... — browse profiles by preference and optional filters */
-export const discoverProfiles = async (page = 0, size = 10, filters = {}) => {
+/** GET /api/discover?page=&size=&seed=&minAge=... — browse profiles by preference and optional filters */
+export const discoverProfiles = async (page = 0, size = 10, filters = {}, seed = null) => {
   const params = { page, size };
+  if (seed !== null && seed !== undefined) params.seed = seed;
 
-  if (filters.minAge) filters.minAge = Number(filters.minAge);
-  if (filters.maxAge) filters.maxAge = Number(filters.maxAge);
-
-  // Strip empty/null filter values
-  Object.keys(filters).forEach((key) => {
-    if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') {
-      params[key] = filters[key];
+  Object.entries(filters).forEach(([key, rawValue]) => {
+    if (rawValue === null || rawValue === undefined) return;
+    if (key === 'minAge' || key === 'maxAge') {
+      const num = Number(rawValue);
+      if (!Number.isNaN(num) && num > 0) params[key] = num;
+      return;
+    }
+    const val = typeof rawValue === 'string' ? rawValue.trim() : rawValue;
+    if (val !== '') {
+      params[key] = val;
     }
   });
 
